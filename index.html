@@ -114,6 +114,44 @@ function clearHistory(){
  }
 }
 </script>
+ 
+<div id="liveApiPanel" style="background:#172033;color:white;padding:16px;margin:15px;border-radius:14px;font-family:Arial;">
+  <h3>SUPER AVIATOR AI - LIVE DATA</h3>
+  <p id="apiStatus">API कनेक्शन जाँचा नहीं गया है।</p>
+  <button id="checkApi" style="padding:12px;background:#16a34a;color:white;border:0;border-radius:8px;">
+    Check Live Data
+  </button>
+  <pre id="apiResult" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
+</div>
+
+<script>
+document.getElementById("checkApi").addEventListener("click", async function () {
+  const status = document.getElementById("apiStatus");
+  const result = document.getElementById("apiResult");
+
+  status.textContent = "Connecting...";
+  result.textContent = "";
+
+  try {
+    const response = await fetch(
+      "https://super-aviator-api.ps2615116.workers.dev/api/live"
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(JSON.stringify(data));
+    }
+
+    status.textContent = "API Connected. Data received.";
+    result.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    status.textContent = "API connection failed.";
+    result.textContent = error.message;
+  }
+});
+</script>
+ 
 </body>
 </html>
 
