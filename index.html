@@ -1,192 +1,243 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SUPER AVIATOR AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d16;color:white;font-family:Arial,sans-serif;padding:18px}
-header{text-align:center;padding:18px}
-h1{color:#ff354d;letter-spacing:2px}
-.card{background:#151d2b;border:1px solid #29364b;border-radius:16px;padding:18px;margin:14px 0}
-h2{font-size:17px;color:#ff5367}
-.value{font-size:25px;font-weight:bold;color:#fff;overflow-wrap:anywhere}
-button{background:#ed2946;color:white;border:0;border-radius:10px;padding:13px;width:100%;font-size:16px;font-weight:bold;margin-top:10px}
-input{width:100%;padding:14px;border-radius:9px;border:1px solid #46536b;background:#0c1420;color:white;font-size:17px;margin-top:10px}
-.small{color:#9eabc0;font-size:13px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8f5d0;font-size:12px}
+body{
+ margin:0;padding:15px;background:#080e19;color:white;
+ font-family:Arial,sans-serif
+}
+header{text-align:center;padding:15px}
+h1{color:#ff405c;letter-spacing:2px}
+.card{
+ background:#151f30;border:1px solid #293b55;
+ border-radius:16px;padding:17px;margin:14px 0
+}
+h2{font-size:17px;color:#ff6378}
+.value{font-size:29px;font-weight:bold;margin:12px 0}
+.small{font-size:13px;color:#aebbd0;line-height:1.6}
+button{
+ width:100%;padding:13px;margin-top:10px;
+ border:0;border-radius:10px;background:#e93654;
+ color:white;font-size:16px;font-weight:bold
+}
+input{
+ width:100%;padding:13px;margin-top:10px;
+ border-radius:9px;border:1px solid #40516c;
+ background:#0b1422;color:white;font-size:17px
+}
+.green{color:#31e69a}
+.red{color:#ff536c}
+.yellow{color:#ffd45b}
+hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🚀 SUPER AVIATOR AI</h1>
-<p class="small">MULTIPLIER ANALYSIS DASHBOARD</p>
+<p class="small">LIVE DATA • TREND • STATISTICS</p>
 </header>
 
 <div class="card">
-<h2>📊 TREND ANALYSIS</h2>
-<div class="value" id="trend">WAITING</div>
-<p class="small">Based on entered previous rounds only.</p>
+<h2>📡 LIVE AVIATOR DATA</h2>
+<div class="value" id="liveMultiplier">--</div>
+<p class="small" id="liveStatus">Connecting to API...</p>
+<p class="small" id="roundId">Round ID: --</p>
+<button onclick="loadLive()">CHECK LIVE DATA</button>
 </div>
 
 <div class="card">
-<h2>🎯 ROUND HISTORY</h2>
-<input id="multiplier" type="number" step="0.01" min="1" placeholder="Enter multiplier (e.g. 2.50)">
-<button onclick="addRound()">ADD ROUND</button>
-<p id="message" class="small"></p>
+<h2>🧠 AI TREND ANALYSIS</h2>
+<div class="value yellow" id="trend">WAITING</div>
+<p class="small" id="trendDetails">
+कम से कम 5 अलग-अलग राउंड का डेटा चाहिए।
+</p>
+<hr>
+<p class="small">
+यह पिछले रिकॉर्ड का विश्लेषण है। अगला राउंड predict करने की गारंटी नहीं।
+</p>
 </div>
 
 <div class="card">
-<h2>📈 RECENT MULTIPLIERS</h2>
-<div class="value" id="last">--</div>
-<p class="small" id="count">Total rounds: 0</p>
+<h2>📊 ROUND STATISTICS</h2>
+<p class="small" id="stats">अभी कोई रिकॉर्ड नहीं।</p>
 </div>
 
 <div class="card">
-<h2>🧠 ANALYSIS</h2>
-<div class="value" id="analysis">No Data</div>
-<p class="small" id="risk">Enter at least 5 rounds to analyze.</p>
+<h2>📋 RECENT LIVE ROUNDS</h2>
+<div class="small" id="history">कोई राउंड नहीं मिला।</div>
 </div>
 
 <div class="card">
-<h2>📋 HISTORY</h2>
-<div id="history" class="small">No rounds added yet.</div>
-<button onclick="clearHistory()">CLEAR HISTORY</button>
+<h2>✍️ MANUAL ROUND ENTRY</h2>
+<input id="manualValue" type="number"
+min="1" step="0.01" placeholder="Multiplier जैसे 2.50">
+<button onclick="addManual()">ADD ROUND</button>
+<p class="small" id="manualMessage"></p>
 </div>
 
 <div class="card">
-<h2>🌐 1WIN AVIATOR LIVE DATA</h2>
-<p class="small">GameData365 API connection test</p>
-<div class="value" id="apiStatus">Not checked</div>
-<button id="checkApi">CHECK LIVE DATA</button>
-<pre id="apiResult">Press the button to test the connection.</pre>
-<p class="small">API data availability and casino/game identity must be verified. This is not a next-round prediction.</p>
+<h2>⚙️ SETTINGS</h2>
+<p class="small">Auto refresh: हर 15 सेकंड</p>
+<p class="small">Live data source: Vercel API</p>
+<button onclick="clearData()">CLEAR SAVED DATA</button>
 </div>
 
 <script>
-let rounds = [];
+let liveRounds = [];
+let manualRounds = [];
 
 try {
-  const saved = localStorage.getItem("superAviatorRounds");
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    if (Array.isArray(parsed)) {
-      rounds = parsed.filter(x => Number.isFinite(x) && x >= 1).slice(0,100);
-    }
-  }
+ liveRounds = JSON.parse(localStorage.getItem("aviatorLive") || "[]");
+ manualRounds = JSON.parse(localStorage.getItem("aviatorManual") || "[]");
 } catch(e) {
-  rounds = [];
+ liveRounds = [];
+ manualRounds = [];
 }
 
-function addRound(){
-  const input = document.getElementById("multiplier");
-  const value = Number(input.value);
-
-  if(!Number.isFinite(value) || value < 1 || value > 100000){
-    document.getElementById("message").innerText = "Enter a valid multiplier.";
-    return;
-  }
-
-  rounds.unshift(value);
-  rounds = rounds.slice(0,100);
-  localStorage.setItem("superAviatorRounds", JSON.stringify(rounds));
-  input.value = "";
-  document.getElementById("message").innerText = "Round added!";
-  update();
+function saveData(){
+ localStorage.setItem("aviatorLive",JSON.stringify(liveRounds));
+ localStorage.setItem("aviatorManual",JSON.stringify(manualRounds));
 }
 
-function update(){
-  document.getElementById("last").innerText =
-    rounds.length ? rounds.slice(0,5).map(x=>x.toFixed(2)+"x").join(" | ") : "--";
+function loadLive(){
+ const status = document.getElementById("liveStatus");
+ status.textContent = "Connecting...";
 
-  document.getElementById("count").innerText = "Total rounds: " + rounds.length;
+ fetch("/api/live",{cache:"no-store"})
+ .then(async response=>{
+   const data=await response.json();
+   if(!response.ok) throw new Error(data.message || data.error || "API error");
+   return data;
+ })
+ .then(data=>{
+   let game = data.games && data.games[0];
+   if(!game || !game.latest) throw new Error("Game data unavailable");
 
-  const history = document.getElementById("history");
-  history.textContent = "";
+   let latest = game.latest;
+   let multiplier = Number(latest.multiplier);
 
-  if(rounds.length){
-    rounds.forEach((x,i)=>{
-      const line = document.createElement("div");
-      line.textContent = (i+1)+". "+x.toFixed(2)+"x";
-      history.appendChild(line);
-    });
-  } else {
-    history.textContent = "No rounds added yet.";
-  }
+   if(!Number.isFinite(multiplier)) throw new Error("Multiplier unavailable");
 
-  if(rounds.length >= 5){
-    const low = rounds.filter(x=>x<2).length;
-    const high = rounds.filter(x=>x>=2).length;
+   document.getElementById("liveMultiplier").textContent =
+     multiplier.toFixed(2)+"x";
 
-    document.getElementById("trend").innerText =
-      low > high ? "MORE LOW RESULTS" :
-      high > low ? "MORE HIGH RESULTS" : "EQUAL RESULTS";
+   document.getElementById("roundId").textContent =
+     "Round ID: "+latest.round_id;
 
-    document.getElementById("analysis").innerText =
-      "Low: "+low+" | High: "+high;
+   status.textContent =
+     game.game_name+" | "+game.provider+
+     " | Data age: "+Number(game.age_seconds).toFixed(1)+" seconds"+
+     (game.stale ? " | STALE DATA" : " | LIVE");
 
-    document.getElementById("risk").innerText =
-      "Historical pattern only. Next round is unpredictable.";
-  } else {
-    document.getElementById("trend").innerText = "WAITING";
-    document.getElementById("analysis").innerText = "No Data";
-    document.getElementById("risk").innerText =
-      "Enter at least 5 rounds to analyze.";
-  }
+   let id = String(latest.round_id);
+
+   if(!liveRounds.some(r=>r.id===id)){
+     liveRounds.unshift({
+       id:id,
+       value:multiplier,
+       time:latest.timestamp || new Date().toISOString()
+     });
+     liveRounds=liveRounds.slice(0,100);
+     saveData();
+   }
+
+   updateDashboard();
+ })
+ .catch(error=>{
+   status.textContent = "API Error: "+error.message;
+ });
 }
 
-function clearHistory(){
-  if(confirm("Clear all rounds?")){
-    rounds = [];
-    localStorage.removeItem("superAviatorRounds");
-    update();
-    document.getElementById("message").innerText = "History cleared.";
-  }
+function addManual(){
+ const input=document.getElementById("manualValue");
+ const value=Number(input.value);
+
+ if(!Number.isFinite(value)||value<1||value>100000){
+   document.getElementById("manualMessage").textContent="Valid multiplier डालें।";
+   return;
+ }
+
+ manualRounds.unshift(value);
+ manualRounds=manualRounds.slice(0,100);
+ input.value="";
+ saveData();
+ document.getElementById("manualMessage").textContent="Round saved!";
+ updateDashboard();
 }
 
-document.getElementById("checkApi").addEventListener("click", async function(){
-  const status = document.getElementById("apiStatus");
-  const result = document.getElementById("apiResult");
-  const button = this;
+function updateDashboard(){
+ const last=liveRounds.slice(0,10);
+ const values=last.map(r=>r.value);
 
-  status.innerText = "Connecting...";
-  result.innerText = "";
-  button.disabled = true;
+ document.getElementById("history").textContent =
+   liveRounds.slice(0,15).map((r,i)=>
+     (i+1)+". "+r.value.toFixed(2)+"x | "+r.id
+   ).join("\n") || "कोई राउंड नहीं मिला।";
 
-  try {
-    const response = await fetch(
-      "https://super-aviator-api.ps2615116.workers.dev/api/live",
-      { method: "GET", cache: "no-store" }
-    );
+ if(values.length<5){
+   document.getElementById("trend").textContent="WAITING";
+   document.getElementById("trend").className="value yellow";
+   document.getElementById("trendDetails").textContent=
+     "कम से कम 5 अलग-अलग Live rounds चाहिए। अभी "+values.length+" रिकॉर्ड हैं।";
+   document.getElementById("stats").textContent=
+     "Live rounds collected: "+values.length+
+     " | Manual rounds: "+manualRounds.length;
+   return;
+ }
 
-    const text = await response.text();
+ const low=values.filter(x=>x<2).length;
+ const high=values.filter(x=>x>=2).length;
 
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch(e) {
-      data = { response: text };
-    }
+ let trend,css,detail;
 
-    result.innerText = JSON.stringify(data, null, 2);
+ if(low===high){
+   trend="UNCERTAIN";
+   css="value yellow";
+   detail="Low और High रिकॉर्ड बराबर हैं।";
+ }else if(high>low){
+   trend="HIGH TREND";
+   css="value green";
+   detail="पिछले रिकॉर्ड में 2x या उससे ऊपर के परिणाम अधिक हैं।";
+ }else{
+   trend="LOW TREND";
+   css="value red";
+   detail="पिछले रिकॉर्ड में 2x से नीचे के परिणाम अधिक हैं।";
+ }
 
-    if(!response.ok){
-      status.innerText = "API Error: HTTP " + response.status;
-    } else {
-      status.innerText = "API RESPONSE RECEIVED";
-    }
-  } catch(error) {
-    status.innerText = "Connection failed";
-    result.innerText = String(error);
-  } finally {
-    button.disabled = false;
-  }
-});
+ document.getElementById("trend").textContent=trend;
+ document.getElementById("trend").className=css;
 
-update();
+ document.getElementById("trendDetails").textContent=
+   detail+" पिछले "+values.length+" राउंड: Low "+low+", High "+high+
+   ". यह भविष्य के परिणाम की संभावना नहीं बताता।";
+
+ document.getElementById("stats").textContent=
+   "Live rounds: "+liveRounds.length+
+   " | Last 10: Low "+low+" | High "+high+
+   " | Manual rounds: "+manualRounds.length;
+}
+
+function clearData(){
+ if(confirm("सभी सेव किए हुए रिकॉर्ड मिटाएँ?")){
+   liveRounds=[];
+   manualRounds=[];
+   saveData();
+   updateDashboard();
+   document.getElementById("liveMultiplier").textContent="--";
+   document.getElementById("roundId").textContent="Round ID: --";
+   document.getElementById("liveStatus").textContent="Data cleared.";
+ }
+}
+
+updateDashboard();
+loadLive();
+setInterval(loadLive,15000);
 </script>
 
 </body>
