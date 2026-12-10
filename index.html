@@ -152,7 +152,7 @@ function settlePrediction(actual,id){
 
 function loadLive(){
  document.getElementById("liveStatus").textContent="Connecting...";
- fetch("/api/live",{cache:"no-store"})
+ fetch("https://super-aviator-api.ps2615116.workers.dev/api/live", {cache:"no-store"})
  .then(async response=>{
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"API error");
