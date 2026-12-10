@@ -25,7 +25,7 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 <h1>🚀 SUPER AVIATOR AI</h1>
 <p class="small">LIVE DATA • TREND • PREDICTION TEST</p>
 </header>
-
+<button onclick="downloadBackup()">⬇️ DOWNLOAD BACKUP</button>
 <div class="card">
 <h2>📡 LIVE AVIATOR DATA</h2>
 <div class="value" id="liveMultiplier">--</div>
@@ -279,7 +279,28 @@ function clearData(){
 
 updateDashboard();
 loadLive();
-setInterval(loadLive,15000);
+setInterval(loadLive,15000);function downloadBackup(){
+ const backup = {
+  date: new Date().toISOString(),
+  live: JSON.parse(localStorage.getItem("aviatorLive") || "[]"),
+  manual: JSON.parse(localStorage.getItem("aviatorManual") || "[]"),
+  tests: JSON.parse(localStorage.getItem("aviatorTests") || "[]"),
+  pending: JSON.parse(localStorage.getItem("aviatorPending") || "null")
+ };
+
+ const blob = new Blob(
+  [JSON.stringify(backup,null,2)],
+  {type:"application/json"}
+ );
+
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "super-aviator-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
+ alert("Backup download शुरू हो गया!");
+}
 </script>
 </body>
 </html>
