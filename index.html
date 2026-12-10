@@ -17,15 +17,20 @@ button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;backgr
 input{width:100%;padding:13px;margin-top:10px;border-radius:9px;border:1px solid #40516c;background:#0b1422;color:white;font-size:17px}
 hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 .green{color:#31e69a}.red{color:#ff536c}.yellow{color:#ffd45b}
+.target{border:1px solid #34445c;border-radius:10px;padding:12px;margin:10px 0;background:#0d1727}
+.target h3{margin:0 0 7px;color:#ffd45b;font-size:16px}
+.target p{margin:4px 0}
+button.secondary{background:#35445c}
+.note{font-size:12px;color:#aebbd0;line-height:1.5}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🚀 SUPER AVIATOR AI</h1>
-<p class="small">LIVE DATA • TREND • PREDICTION TEST</p>
+<p class="small">LIVE DATA • HISTORICAL TRENDS • EXPERIMENTAL TESTING</p>
 </header>
 <button onclick="downloadBackup()">⬇️ DOWNLOAD BACKUP</button>
+
 <div class="card">
 <h2>📡 LIVE AVIATOR DATA</h2>
 <div class="value" id="liveMultiplier">--</div>
@@ -35,26 +40,32 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 </div>
 
 <div class="card">
-<h2>🧠 EXPERIMENTAL NEXT ROUND ANALYSIS</h2>
-<p class="small">पिछले 20 रिकॉर्ड के आधार पर सांख्यिकीय अनुमान। यह भविष्यवाणी की गारंटी नहीं है।</p>
+<h2>🧠 EXPERIMENTAL RANGE ANALYSIS</h2>
+<p class="small">पिछले 20 Live rounds का सांख्यिकीय सारांश। यह अगले राउंड की भरोसेमंद भविष्यवाणी नहीं है।</p>
 <hr>
-<p class="small">अनुमानित रेंज</p>
+<p class="small">ऐतिहासिक मध्य 50% रेंज</p>
 <div class="value yellow" id="range">डेटा चाहिए</div>
-<p class="small">अनुमानित नंबर (Median)</p>
+<p class="small">Median (मध्य मान)</p>
 <div class="value" id="estimate">--</div>
-<p class="small">Risk Level</p>
-<div class="value red" id="risk">UNKNOWN</div>
+<p class="small">स्थिति</p>
+<div class="value red" id="risk">UNVERIFIED</div>
 <p class="small" id="analysisReason">20 अलग-अलग Live rounds की जरूरत है।</p>
 </div>
 
 <div class="card">
-<h2>🧪 PREDICTION TEST RESULTS</h2>
+<h2>🎯 2x / 5x / 10x / 15x HISTORICAL TEST</h2>
+<p class="small">हर लक्ष्य की संभावना पिछले अधिकतम 100 राउंड में उस लक्ष्य से ऊपर गए अनुपात से निकाली जाती है। अगला नया Live round आने पर पुराना अनुमान जाँचा जाता है। यह केवल ऐतिहासिक baseline है, जीत का संकेत या गारंटी नहीं।</p>
+<div id="targetDashboard" class="small">कम से कम 20 Live rounds चाहिए।</div>
+</div>
+
+<div class="card">
+<h2>🧪 RANGE TEST RESULTS (पुराना रिकॉर्ड)</h2>
 <div class="value yellow" id="testCount">0</div>
-<p class="small">कुल पूरे हुए टेस्ट</p>
+<p class="small">कुल पूरे हुए पुराने Range टेस्ट</p>
 <hr>
 <div class="value green" id="rangeHits">0</div>
 <p class="small">रेंज के अंदर आए नतीजे</p>
-<p class="small" id="accuracy">रेंज Accuracy: अभी उपलब्ध नहीं</p>
+<p class="small" id="accuracy">रेंज हिट रेट: अभी उपलब्ध नहीं</p>
 <p class="small" id="pointError">औसत नंबर से अंतर: अभी उपलब्ध नहीं</p>
 <p class="small" id="pending">अगले नतीजे का इंतजार है।</p>
 </div>
@@ -88,220 +99,269 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 
 <div class="card">
 <h2>⚙️ SETTINGS</h2>
-<p class="small">Live refresh: हर 15 सेकंड</p>
-<p class="small">Prediction tests केवल नए Live round पर पूरे होंगे। ऐप बंद रहने पर छूटे हुए राउंड रिकॉर्ड नहीं होंगे।</p>
-<button onclick="clearData()">CLEAR ALL SAVED DATA</button>
+<p class="small">Live refresh: हर 15 सेकंड। यह API से केवल latest round पढ़ता है; बीच में छूटे हुए rounds अपने आप वापस नहीं मिलेंगे। ऐप/ब्राउज़र बंद रहने पर polling रुक सकती है।</p>
+<p class="note">आपका पुराना aviatorLive, aviatorManual, aviatorTests और aviatorPending डेटा पढ़ा जाएगा। नया लक्ष्य-टेस्ट अलग key में सेव होगा। अपडेट के बाद भी CLEAR ALL SAVED DATA न दबाएँ।</p>
+<button class="secondary" onclick="downloadBackup()">DOWNLOAD BACKUP</button>
 </div>
 
 <script>
-let liveRounds=[];
-let manualRounds=[];
-let tests=[];
-let pending=null;
+const API_URL = "https://super-aviator-api.ps2615116.workers.dev/api/live";
+const TARGETS = [2, 5, 10, 15];
+let liveRounds = [];
+let manualRounds = [];
+let tests = [];
+let pending = null;
+let targetTests = [];
+let targetPending = null;
+let loading = false;
 
-try{
- liveRounds=JSON.parse(localStorage.getItem("aviatorLive")||"[]");
- manualRounds=JSON.parse(localStorage.getItem("aviatorManual")||"[]");
- tests=JSON.parse(localStorage.getItem("aviatorTests")||"[]");
- pending=JSON.parse(localStorage.getItem("aviatorPending")||"null");
-}catch(e){}
+function readStore(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value === null ? fallback : value;
+  } catch (e) { return fallback; }
+}
+liveRounds = readStore("aviatorLive", []);
+manualRounds = readStore("aviatorManual", []);
+tests = readStore("aviatorTests", []);
+pending = readStore("aviatorPending", null);
+targetTests = readStore("aviatorTargetTests", []);
+targetPending = readStore("aviatorTargetPending", null);
 
-function saveData(){
- localStorage.setItem("aviatorLive",JSON.stringify(liveRounds));
- localStorage.setItem("aviatorManual",JSON.stringify(manualRounds));
- localStorage.setItem("aviatorTests",JSON.stringify(tests));
- localStorage.setItem("aviatorPending",JSON.stringify(pending));
+function saveData() {
+  localStorage.setItem("aviatorLive", JSON.stringify(liveRounds));
+  localStorage.setItem("aviatorManual", JSON.stringify(manualRounds));
+  localStorage.setItem("aviatorTests", JSON.stringify(tests));
+  localStorage.setItem("aviatorPending", JSON.stringify(pending));
+  localStorage.setItem("aviatorTargetTests", JSON.stringify(targetTests));
+  localStorage.setItem("aviatorTargetPending", JSON.stringify(targetPending));
 }
 
-function makePrediction(){
- const values=liveRounds.slice(0,20).map(r=>Number(r.value)).sort((a,b)=>a-b);
- if(values.length<20)return null;
-
- function quantile(q){
-  let pos=(values.length-1)*q;
-  let low=Math.floor(pos), high=Math.ceil(pos);
-  return values[low]+(values[high]-values[low])*(pos-low);
- }
-
- return {
-  low:quantile(0.25),
-  high:quantile(0.75),
-  point:quantile(0.5),
-  basedOn:liveRounds[0].id
- };
+function quantile(sorted, q) {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos), hi = Math.ceil(pos);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
 }
 
-function settlePrediction(actual,id){
- if(!pending || pending.basedOn===id)return;
- const low=pending.low;
- const high=pending.high;
- const point=pending.point;
- tests.unshift({
-  actual:actual,
-  low:low,
-  high:high,
-  point:point,
-  hit:actual>=low && actual<=high,
-  error:Math.abs(actual-point),
-  roundId:id
- });
- tests=tests.slice(0,200);
- pending=null;
- saveData();
+function makeRangePrediction() {
+  const values = liveRounds.slice(0, 20).map(r => Number(r.value)).filter(Number.isFinite).sort((a,b)=>a-b);
+  if (values.length < 20) return null;
+  return {
+    low: quantile(values, 0.25),
+    high: quantile(values, 0.75),
+    point: quantile(values, 0.5),
+    basedOn: String(liveRounds[0].id)
+  };
 }
 
-function loadLive(){
- document.getElementById("liveStatus").textContent="Connecting...";
- fetch("https://super-aviator-api.ps2615116.workers.dev/api/live", {cache:"no-store"})
- .then(async response=>{
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"API error");
-  return data;
- })
- .then(data=>{
-  let game=data.games&&data.games[0];
-  if(!game||!game.latest)throw new Error("Game data unavailable");
-  let latest=game.latest;
-  let multiplier=Number(latest.multiplier);
-  if(!Number.isFinite(multiplier))throw new Error("Multiplier unavailable");
+// Historical-frequency baseline with light smoothing.
+// This reports observed base rates; it cannot forecast a random independent round.
+function makeTargetPrediction() {
+  const history = liveRounds.slice(0, 100);
+  if (history.length < 20) return null;
+  const results = {};
+  TARGETS.forEach(target => {
+    const hits = history.filter(r => Number(r.value) >= target).length;
+    const probability = (hits + 1) / (history.length + 2);
+    results[String(target)] = {
+      target,
+      probability,
+      sampleSize: history.length,
+      basedOn: String(liveRounds[0].id)
+    };
+  });
+  return results;
+}
 
-  document.getElementById("liveMultiplier").textContent=multiplier.toFixed(2)+"x";
-  document.getElementById("roundId").textContent="Round ID: "+latest.round_id;
-  document.getElementById("liveStatus").textContent=
-   game.game_name+" | "+game.provider+" | Age: "+
-   Number(game.age_seconds).toFixed(1)+" sec | "+(game.stale?"STALE":"LIVE");
-
-  let id=String(latest.round_id);
-  if(!liveRounds.some(r=>r.id===id)){
-   settlePrediction(multiplier,id);
-   liveRounds.unshift({id:id,value:multiplier});
-   liveRounds=liveRounds.slice(0,100);
-   pending=makePrediction();
-   saveData();
+function settlePredictions(actual, id) {
+  if (pending && String(pending.basedOn) !== String(id)) {
+    tests.unshift({
+      actual, low: pending.low, high: pending.high, point: pending.point,
+      hit: actual >= pending.low && actual <= pending.high,
+      error: Math.abs(actual - pending.point), roundId: String(id)
+    });
+    tests = tests.slice(0, 1000);
+    pending = null;
   }
-  updateDashboard();
- })
- .catch(error=>{
-  document.getElementById("liveStatus").textContent="API Error: "+error.message;
- });
+
+  if (targetPending && String(targetPending.basedOn) !== String(id)) {
+    TARGETS.forEach(target => {
+      const p = targetPending[String(target)];
+      if (!p) return;
+      const hit = actual >= target;
+      targetTests.unshift({
+        target, probability: p.probability, sampleSize: p.sampleSize,
+        actual, hit, brier: Math.pow(p.probability - (hit ? 1 : 0), 2),
+        roundId: String(id), basedOn: p.basedOn
+      });
+    });
+    targetTests = targetTests.slice(0, 4000);
+    targetPending = null;
+  }
 }
 
-function addManual(){
- let input=document.getElementById("manualValue");
- let value=Number(input.value);
- if(!Number.isFinite(value)||value<1||value>100000){
-  document.getElementById("manualMessage").textContent="Valid multiplier डालें।";
-  return;
- }
- manualRounds.unshift(value);
- manualRounds=manualRounds.slice(0,100);
- input.value="";
- saveData();
- document.getElementById("manualMessage").textContent="Manual round saved. यह Live test में शामिल नहीं होगा।";
- updateDashboard();
+function loadLive() {
+  if (loading) return;
+  loading = true;
+  document.getElementById("liveStatus").textContent = "Connecting...";
+  fetch(API_URL, { cache: "no-store" })
+    .then(async response => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "API error");
+      return data;
+    })
+    .then(data => {
+      const game = data.games && data.games[0];
+      if (!game || !game.latest) throw new Error("Game data unavailable");
+      const latest = game.latest;
+      const multiplier = Number(latest.multiplier);
+      if (!Number.isFinite(multiplier) || multiplier < 1) throw new Error("Multiplier unavailable");
+
+      const id = String(latest.round_id);
+      document.getElementById("liveMultiplier").textContent = multiplier.toFixed(2) + "x";
+      document.getElementById("roundId").textContent = "Round ID: " + id;
+      document.getElementById("liveStatus").textContent =
+        (game.game_name || "Aviator") + " | " + (game.provider || "Provider") +
+        " | Age: " + (Number.isFinite(Number(game.age_seconds)) ? Number(game.age_seconds).toFixed(1) : "--") +
+        " sec | " + (game.stale ? "STALE" : "LIVE");
+
+      if (!liveRounds.some(r => String(r.id) === id)) {
+        settlePredictions(multiplier, id);
+        liveRounds.unshift({ id, value: multiplier, time: new Date().toISOString() });
+        liveRounds = liveRounds.slice(0, 500);
+        pending = makeRangePrediction();
+        targetPending = makeTargetPrediction();
+        saveData();
+      }
+      updateDashboard();
+    })
+    .catch(error => {
+      document.getElementById("liveStatus").textContent = "API Error: " + error.message;
+    })
+    .finally(() => { loading = false; });
 }
 
-function updateDashboard(){
- let last50=liveRounds.slice(0,50);
- let n=last50.length;
- let low=last50.filter(r=>r.value<2).length;
- let high=n-low;
- let avg=n?last50.reduce((s,r)=>s+r.value,0)/n:0;
-
- document.getElementById("total50").textContent=n+" / 50";
- document.getElementById("low50").textContent="Low (2x से कम): "+low;
- document.getElementById("high50").textContent="High (2x या ऊपर): "+high;
- document.getElementById("avg50").textContent="Average: "+(n?avg.toFixed(2)+"x":"--");
- document.getElementById("percent50").textContent=
-  "High: "+(n?(high/n*100).toFixed(1):"--")+"% | Low: "+(n?(low/n*100).toFixed(1):"--")+"%";
-
- document.getElementById("history").textContent=
-  liveRounds.slice(0,15).map((r,i)=>(i+1)+". "+r.value.toFixed(2)+"x | "+r.id).join("\n")||"कोई रिकॉर्ड नहीं।";
-
- let last10=liveRounds.slice(0,10);
- let low10=last10.filter(r=>r.value<2).length;
- let high10=last10.length-low10;
-
- if(last10.length<5){
-  document.getElementById("trend").textContent="WAITING";
-  document.getElementById("trendDetails").textContent="कम से कम 5 Live rounds चाहिए।";
- }else{
-  let t=high10>low10?"HIGH TREND":low10>high10?"LOW TREND":"UNCERTAIN";
-  document.getElementById("trend").textContent=t;
-  document.getElementById("trendDetails").textContent=
-   "पिछले "+last10.length+" राउंड: Low "+low10+", High "+high10+
-   ". यह भविष्य के परिणाम की संभावना नहीं बताता।";
- }
-
- if(pending){
-  document.getElementById("range").textContent=
-   pending.low.toFixed(2)+"x – "+pending.high.toFixed(2)+"x";
-  document.getElementById("estimate").textContent=pending.point.toFixed(2)+"x";
-  document.getElementById("risk").textContent="HIGH / UNVERIFIED";
-  document.getElementById("analysisReason").textContent=
-   "पिछले 20 रिकॉर्ड का मध्य और बीच का फैलाव। यह अगले राउंड की गारंटी नहीं है।";
-  document.getElementById("pending").textContent=
-   "इस अनुमान के बाद अगला नया Live round आने पर टेस्ट होगा।";
- }else{
-  document.getElementById("range").textContent="डेटा चाहिए";
-  document.getElementById("estimate").textContent="--";
-  document.getElementById("risk").textContent="UNKNOWN";
-  document.getElementById("analysisReason").textContent=
-   "20 अलग-अलग Live rounds की जरूरत है।";
-  document.getElementById("pending").textContent="अगले अनुमान का इंतजार है।";
- }
-
- let count=tests.length;
- let hits=tests.filter(t=>t.hit).length;
- let error=count?tests.reduce((s,t)=>s+t.error,0)/count:0;
-
- document.getElementById("testCount").textContent=count;
- document.getElementById("rangeHits").textContent=hits;
- document.getElementById("accuracy").textContent=
-  "रेंज में आए नतीजे: "+(count?(hits/count*100).toFixed(1)+"%":"अभी उपलब्ध नहीं");
- document.getElementById("pointError").textContent=
-  "औसत नंबर से औसत अंतर: "+(count?error.toFixed(2)+"x":"अभी उपलब्ध नहीं");
-}
-
-function clearData(){
- if(confirm("सभी Live, Manual और Test रिकॉर्ड मिटाएँ?")){
-  liveRounds=[];
-  manualRounds=[];
-  tests=[];
-  pending=null;
+function addManual() {
+  const input = document.getElementById("manualValue");
+  const value = Number(input.value);
+  if (!Number.isFinite(value) || value < 1 || value > 100000) {
+    document.getElementById("manualMessage").textContent = "Valid multiplier डालें।";
+    return;
+  }
+  manualRounds.unshift({ value, time: new Date().toISOString() });
+  manualRounds = manualRounds.slice(0, 500);
+  input.value = "";
   saveData();
+  document.getElementById("manualMessage").textContent = "Manual round saved. यह Live Prediction tests में शामिल नहीं होगा।";
   updateDashboard();
-  document.getElementById("liveMultiplier").textContent="--";
-  document.getElementById("roundId").textContent="Round ID: --";
-  document.getElementById("liveStatus").textContent="Data cleared.";
- }
+}
+
+function updateTargetDashboard() {
+  const box = document.getElementById("targetDashboard");
+  if (liveRounds.length < 20) {
+    box.textContent = "कम से कम 20 Live rounds चाहिए। अभी " + liveRounds.length + " हैं।";
+    return;
+  }
+
+  const html = TARGETS.map(target => {
+    const rows = targetTests.filter(t => t.target === target);
+    const n = rows.length;
+    const hits = rows.filter(t => t.hit).length;
+    const observed = n ? (hits / n * 100).toFixed(1) + "%" : "अभी उपलब्ध नहीं";
+    const meanProb = n ? (rows.reduce((s,t)=>s+t.probability,0) / n * 100).toFixed(1) + "%" : "--";
+    const brier = n ? (rows.reduce((s,t)=>s+t.brier,0) / n).toFixed(3) : "--";
+    const current = targetPending && targetPending[String(target)];
+    const currentProb = current ? (current.probability * 100).toFixed(1) + "%" : "अगले अनुमान का इंतजार";
+    return `<div class="target">
+      <h3>${target}x या उससे ऊपर</h3>
+      <p>अगले राउंड का ऐतिहासिक base rate: <b>${currentProb}</b></p>
+      <p>पूरे हुए टेस्ट: <b>${n}</b> | लक्ष्य hit: <b>${hits}</b></p>
+      <p>वास्तविक hit rate: <b>${observed}</b></p>
+      <p>औसत अनुमानित दर: <b>${meanProb}</b> | Brier score: <b>${brier}</b></p>
+    </div>`;
+  }).join("");
+  box.innerHTML = html + `<p class="note">वास्तविक hit rate बताता है कि टेस्ट राउंड में कितनी बार multiplier लक्ष्य तक पहुँचा। यह “prediction accuracy” या लाभ की दर नहीं है। Brier score probability estimate और वास्तविक hit/miss के अंतर को मापता है; कम score बेहतर calibration दर्शाता है, पर भविष्य की गारंटी नहीं।</p>`;
+}
+
+function updateDashboard() {
+  const last50 = liveRounds.slice(0, 50);
+  const n = last50.length;
+  const low = last50.filter(r => Number(r.value) < 2).length;
+  const high = n - low;
+  const avg = n ? last50.reduce((s,r)=>s+Number(r.value),0)/n : 0;
+
+  document.getElementById("total50").textContent = n + " / 50";
+  document.getElementById("low50").textContent = "Low (2x से कम): " + low;
+  document.getElementById("high50").textContent = "High (2x या ऊपर): " + high;
+  document.getElementById("avg50").textContent = "Average: " + (n ? avg.toFixed(2)+"x" : "--");
+  document.getElementById("percent50").textContent =
+    "High: " + (n ? (high/n*100).toFixed(1) : "--") + "% | Low: " + (n ? (low/n*100).toFixed(1) : "--") + "%";
+
+  document.getElementById("history").textContent =
+    liveRounds.slice(0,15).map((r,i)=>(i+1)+". "+Number(r.value).toFixed(2)+"x | "+r.id).join("\n") || "कोई रिकॉर्ड नहीं।";
+
+  const last10 = liveRounds.slice(0,10);
+  const low10 = last10.filter(r=>Number(r.value)<2).length;
+  const high10 = last10.length-low10;
+  if (last10.length < 5) {
+    document.getElementById("trend").textContent = "WAITING";
+    document.getElementById("trendDetails").textContent = "कम से कम 5 Live rounds चाहिए।";
+  } else {
+    document.getElementById("trend").textContent = high10>low10 ? "HIGH TREND" : low10>high10 ? "LOW TREND" : "UNCERTAIN";
+    document.getElementById("trendDetails").textContent =
+      "पिछले "+last10.length+" राउंड: Low "+low10+", High "+high10+". यह अगले राउंड की भविष्यवाणी नहीं है।";
+  }
+
+  if (pending) {
+    document.getElementById("range").textContent = pending.low.toFixed(2)+"x – "+pending.high.toFixed(2)+"x";
+    document.getElementById("estimate").textContent = pending.point.toFixed(2)+"x";
+    document.getElementById("risk").textContent = "HIGH / UNVERIFIED";
+    document.getElementById("analysisReason").textContent = "पिछले 20 Live rounds का ऐतिहासिक मध्य और फैलाव।";
+    document.getElementById("pending").textContent = "अगले नए Live round पर यह range test होगा।";
+  } else {
+    document.getElementById("range").textContent = "डेटा चाहिए";
+    document.getElementById("estimate").textContent = "--";
+    document.getElementById("risk").textContent = "UNVERIFIED";
+    document.getElementById("analysisReason").textContent = "20 अलग-अलग Live rounds की जरूरत है।";
+    document.getElementById("pending").textContent = "अगले अनुमान का इंतजार है।";
+  }
+
+  const count = tests.length;
+  const hits = tests.filter(t=>t.hit).length;
+  const error = count ? tests.reduce((s,t)=>s+Number(t.error||0),0)/count : 0;
+  document.getElementById("testCount").textContent = count;
+  document.getElementById("rangeHits").textContent = hits;
+  document.getElementById("accuracy").textContent =
+    "रेंज हिट रेट: "+(count?(hits/count*100).toFixed(1)+"%":"अभी उपलब्ध नहीं");
+  document.getElementById("pointError").textContent =
+    "औसत अनुमान से अंतर: "+(count?error.toFixed(2)+"x":"अभी उपलब्ध नहीं");
+
+  updateTargetDashboard();
+}
+
+function downloadBackup() {
+  const backup = {
+    date: new Date().toISOString(),
+    live: liveRounds,
+    manual: manualRounds,
+    tests: tests,
+    pending: pending,
+    targetTests: targetTests,
+    targetPending: targetPending,
+    note: "Backup includes original app data and new target test data."
+  };
+  const blob = new Blob([JSON.stringify(backup,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "super-aviator-backup.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 
 updateDashboard();
 loadLive();
-setInterval(loadLive,15000);function downloadBackup(){
- const backup = {
-  date: new Date().toISOString(),
-  live: JSON.parse(localStorage.getItem("aviatorLive") || "[]"),
-  manual: JSON.parse(localStorage.getItem("aviatorManual") || "[]"),
-  tests: JSON.parse(localStorage.getItem("aviatorTests") || "[]"),
-  pending: JSON.parse(localStorage.getItem("aviatorPending") || "null")
- };
-
- const blob = new Blob(
-  [JSON.stringify(backup,null,2)],
-  {type:"application/json"}
- );
-
- const url = URL.createObjectURL(blob);
- const a = document.createElement("a");
- a.href = url;
- a.download = "super-aviator-backup.json";
- a.click();
- URL.revokeObjectURL(url);
- alert("Backup download शुरू हो गया!");
-}
+setInterval(loadLive, 15000);
 </script>
 </body>
 </html>
-
