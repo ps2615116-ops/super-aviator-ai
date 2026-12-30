@@ -7,7 +7,7 @@
 <title>SUPER AVIATOR AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;background:#080e19;color:white;font-family:Arial}
+body{margin:0;padding:14px;background:#080e19;color:white;font-family:Arial,sans-serif}
 header{text-align:center;padding:12px}
 h1{color:#ff405c}
 .card{background:#151f30;border:1px solid #293b55;border-radius:15px;padding:16px;margin:14px 0}
@@ -25,6 +25,7 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🚀 SUPER AVIATOR AI</h1>
 <p class="small">LIVE DATA • HISTORICAL TRENDS • EXPERIMENTAL TESTING</p>
@@ -42,7 +43,7 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 
 <div class="card">
 <h2>🧠 HISTORICAL RANGE SUMMARY</h2>
-<p class="small">पिछले 20 रिकॉर्ड किए गए Live rounds का सारांश। अगले राउंड की गारंटी नहीं।</p>
+<p class="small">पिछले 20 रिकॉर्ड किए गए Live rounds का ऐतिहासिक सारांश। यह अगले राउंड की गारंटी नहीं है।</p>
 <hr>
 <p class="small">ऐतिहासिक मध्य 50% रेंज</p>
 <div class="value yellow" id="range">डेटा चाहिए</div>
@@ -55,7 +56,7 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 
 <div class="card">
 <h2>🎯 2x / 5x / 10x / 15x HISTORICAL TEST</h2>
-<p class="small">पिछले Live rounds के आधार पर लक्ष्य तक पहुँचने की ऐतिहासिक दर। यह अगले राउंड की भविष्यवाणी नहीं है।</p>
+<p class="small">पिछले Live rounds में लक्ष्य तक पहुँचे परिणामों का ऐतिहासिक अनुपात। यह अगले राउंड की भविष्यवाणी नहीं है।</p>
 <div id="targetDashboard" class="small">कम से कम 20 Live rounds चाहिए।</div>
 </div>
 
@@ -104,13 +105,13 @@ hr{border:0;border-top:1px solid #34445c;margin:12px 0}
 <button onclick="loadJetX()">LOAD JETX DATASET</button>
 <p class="small" id="jetStatus">डेटा लोड नहीं हुआ।</p>
 <div id="jetResults" class="small"></div>
-<p class="note">इस डेटा से अगले राउंड का परिणाम या जीत की गारंटी नहीं निकाली जा सकती। अगर वेबसाइट CORS या नेटवर्क के कारण डेटा नहीं देती, तो लोड नहीं होगा।</p>
+<p class="note">यह डेटा अगले राउंड की भविष्यवाणी या जीत की गारंटी नहीं देता।</p>
 </div>
 
 <div class="card">
 <h2>⚙️ SETTINGS & DATA SAFETY</h2>
 <p class="small">Live refresh हर 15 सेकंड में होता है। API बंद हो तो लाइव डेटा नहीं आएगा।</p>
-<p class="note">पुराना aviatorLive, aviatorManual, aviatorTests और aviatorPending डेटा पढ़ने की कोशिश होगी। नया अपडेट करने से पहले backup डाउनलोड कर लें।</p>
+<p class="note">पुराना aviatorLive, aviatorManual, aviatorTests और aviatorPending डेटा पढ़ा जाएगा। नया अपडेट करने से पहले backup डाउनलोड कर लें।</p>
 <button class="secondary" onclick="downloadBackup()">DOWNLOAD BACKUP</button>
 </div>
 
@@ -122,10 +123,12 @@ const JETX_URL="https://jetxtracker.com/api/v1/game.json";
 const TARGETS=[2,5,10,15];
 
 function readStore(k,f){
- try{let v=JSON.parse(localStorage.getItem(k)||"null");return v===null?f:v}
- catch(e){return f}
+ try{
+  let v=JSON.parse(localStorage.getItem(k)||"null");
+  return v===null?f:v;
+ }catch(e){return f;}
 }
-function arr(v){return Array.isArray(v)?v:[]}
+function arr(v){return Array.isArray(v)?v:[];}
 
 let liveRounds=arr(readStore("aviatorLive",[]));
 let manualRounds=arr(readStore("aviatorManual",[]));
@@ -143,45 +146,80 @@ function saveData(){
   localStorage.setItem("aviatorPending",JSON.stringify(pending));
   localStorage.setItem("aviatorTargetTests",JSON.stringify(targetTests));
   localStorage.setItem("aviatorTargetPending",JSON.stringify(targetPending));
- }catch(e){document.getElementById("liveStatus").textContent="Storage error. Backup डाउनलोड करें।"}
+ }catch(e){
+  document.getElementById("liveStatus").textContent="Storage error. Backup डाउनलोड करें।";
+ }
 }
 
 function quantile(a,q){
- let p=(a.length-1)*q,l=Math.floor(p),h=Math.ceil(p);
+ let p=(a.length-1)*q;
+ let l=Math.floor(p),h=Math.ceil(p);
  return a[l]+(a[h]-a[l])*(p-l);
 }
+
 function makeRange(){
- let a=liveRounds.slice(0,20).map(r=>Number(r.value)).filter(v=>Number.isFinite(v)&&v>=1).sort((x,y)=>x-y);
+ let a=liveRounds.slice(0,20)
+  .map(r=>Number(r.value))
+  .filter(v=>Number.isFinite(v)&&v>=1)
+  .sort((x,y)=>x-y);
  if(a.length<20)return null;
- return {low:quantile(a,.25),high:quantile(a,.75),point:quantile(a,.5),basedOn:String(liveRounds[0].id)};
+ return {
+  low:quantile(a,.25),
+  high:quantile(a,.75),
+  point:quantile(a,.5),
+  basedOn:String(liveRounds[0].id)
+ };
 }
+
 function makeTargets(){
  let a=liveRounds.slice(0,100);
  if(a.length<20)return null;
  let o={};
  TARGETS.forEach(t=>{
   let hits=a.filter(r=>Number(r.value)>=t).length;
-  o[String(t)]={target:t,probability:(hits+1)/(a.length+2),sampleSize:a.length,basedOn:String(liveRounds[0].id)};
+  o[String(t)]={
+   target:t,
+   probability:(hits+1)/(a.length+2),
+   sampleSize:a.length,
+   basedOn:String(liveRounds[0].id)
+  };
  });
  return o;
 }
+
 function settle(actual,id){
  if(pending&&String(pending.basedOn)!==String(id)){
-  tests.unshift({actual,low:pending.low,high:pending.high,point:pending.point,hit:actual>=pending.low&&actual<=pending.high,error:Math.abs(actual-pending.point)});
-  tests=tests.slice(0,1000);pending=null;
+  tests.unshift({
+   actual,low:pending.low,high:pending.high,
+   point:pending.point,
+   hit:actual>=pending.low&&actual<=pending.high,
+   error:Math.abs(actual-pending.point)
+  });
+  tests=tests.slice(0,1000);
+  pending=null;
  }
+
  if(targetPending&&String(targetPending["2"]?.basedOn)!==String(id)){
   TARGETS.forEach(t=>{
-   let p=targetPending[String(t)];if(!p)return;
+   let p=targetPending[String(t)];
+   if(!p)return;
    let hit=actual>=t;
-   targetTests.unshift({target:t,probability:p.probability,sampleSize:p.sampleSize,actual,hit,brier:Math.pow(p.probability-(hit?1:0),2)});
+   targetTests.unshift({
+    target:t,
+    probability:p.probability,
+    sampleSize:p.sampleSize,
+    actual,hit,
+    brier:Math.pow(p.probability-(hit?1:0),2)
+   });
   });
-  targetTests=targetTests.slice(0,4000);targetPending=null;
+  targetTests=targetTests.slice(0,4000);
+  targetPending=null;
  }
 }
 
 async function loadLive(){
- if(loading)return;loading=true;
+ if(loading)return;
+ loading=true;
  document.getElementById("liveStatus").textContent="Connecting...";
  try{
   let res=await fetch(API_URL,{cache:"no-store"});
@@ -189,125 +227,263 @@ async function loadLive(){
   if(!res.ok)throw Error(data.error||"API error "+res.status);
   let game=data?.games?.[0],latest=game?.latest;
   if(!latest)throw Error("Game data unavailable");
-  let id=String(latest.round_id),v=Number(latest.multiplier);
-  if(!id||id==="undefined"||!Number.isFinite(v)||v<1)throw Error("Invalid round data");
+  let id=String(latest.round_id);
+  let v=Number(latest.multiplier);
+  if(!id||id==="undefined"||!Number.isFinite(v)||v<1)
+   throw Error("Invalid round data");
   let age=Number(game.age_seconds??data.age_seconds);
-  if(data.stale===true||game.stale===true||(Number.isFinite(age)&&age>60))throw Error("Data stale; saved नहीं किया");
+  if(data.stale===true||game.stale===true||
+    (Number.isFinite(age)&&age>60))
+   throw Error("Data stale; saved नहीं किया");
+
   document.getElementById("liveMultiplier").textContent=v.toFixed(2)+"x";
   document.getElementById("roundId").textContent="Round ID: "+id;
-  document.getElementById("liveStatus").textContent=(game.game_name||"Aviator")+" | Age: "+(Number.isFinite(age)?age.toFixed(1):"--")+" sec";
+  document.getElementById("liveStatus").textContent=
+   (game.game_name||"Aviator")+" | Age: "+
+   (Number.isFinite(age)?age.toFixed(1):"--")+" sec";
+
   if(!liveRounds.some(r=>String(r.id)===id)){
    settle(v,id);
    liveRounds.unshift({id,value:v,time:new Date().toISOString()});
    liveRounds=liveRounds.slice(0,500);
-   pending=makeRange();targetPending=makeTargets();saveData();
-  }else document.getElementById("liveStatus").textContent+=" | पहले से saved";
+   pending=makeRange();
+   targetPending=makeTargets();
+   saveData();
+  }else{
+   document.getElementById("liveStatus").textContent+=" | पहले से saved";
+  }
   updateDashboard();
- }catch(e){document.getElementById("liveStatus").textContent="API/Data: "+e.message}
- finally{loading=false}
+ }catch(e){
+  document.getElementById("liveStatus").textContent="API/Data: "+e.message;
+ }finally{loading=false;}
 }
 
 function addManual(){
- let el=document.getElementById("manualValue"),v=Number(el.value);
- if(!Number.isFinite(v)||v<1||v>100000){document.getElementById("manualMessage").textContent="Valid multiplier डालें।";return}
+ let el=document.getElementById("manualValue");
+ let v=Number(el.value);
+ if(!Number.isFinite(v)||v<1||v>100000){
+  document.getElementById("manualMessage").textContent="Valid multiplier डालें।";
+  return;
+ }
  manualRounds.unshift({value:v,time:new Date().toISOString()});
- manualRounds=manualRounds.slice(0,500);el.value="";
- saveData();document.getElementById("manualMessage").textContent="Manual round saved. Live tests में शामिल नहीं होगा।";
+ manualRounds=manualRounds.slice(0,500);
+ el.value="";
+ saveData();
+ document.getElementById("manualMessage").textContent=
+  "Manual round saved. Live tests में शामिल नहीं होगा।";
  updateDashboard();
 }
 
 function updateTarget(){
  let box=document.getElementById("targetDashboard");
- if(liveRounds.length<20){box.textContent="कम से कम 20 Live rounds चाहिए। अभी "+liveRounds.length+" हैं।";return}
+ if(liveRounds.length<20){
+  box.textContent="कम से कम 20 Live rounds चाहिए। अभी "+liveRounds.length+" हैं।";
+  return;
+ }
+
  box.innerHTML=TARGETS.map(t=>{
-  let a=targetTests.filter(x=>Number(x.target)===t),n=a.length,h=a.filter(x=>x.hit).length;
+  let a=targetTests.filter(x=>Number(x.target)===t);
+  let n=a.length;
+  let h=a.filter(x=>x.hit).length;
   let current=targetPending?.[String(t)];
   let rate=n?(h/n*100).toFixed(1)+"%":"--";
-  let brier=n?(a.reduce((s,x)=>s+Number(x.brier||0),0)/n).toFixed(3):"--";
-  return `<div class="target"><h3>${t}x या उससे ऊपर</h3>
-  <p>वर्तमान baseline: <b>${current?(current.probability*100).toFixed(1)+"%":"--"}</b></p>
-  <p>पूरे टेस्ट: ${n} | Hit: ${h}</p>
-  <p>ऐतिहासिक hit rate: ${rate} | Brier: ${brier}</p></div>`;
- }).join("")+"<p class='note'>यह पिछले रिकॉर्ड का विश्लेषण है, अगले राउंड की भविष्यवाणी नहीं।</p>";
+  let brier=n?
+   (a.reduce((s,x)=>s+Number(x.brier||0),0)/n).toFixed(3):"--";
+
+  return `<div class="target">
+   <h3>${t}x या उससे ऊपर</h3>
+   <p>वर्तमान baseline: <b>${current?
+    (current.probability*100).toFixed(1)+"%":"--"}</b></p>
+   <p>पूरे टेस्ट: ${n} | Hit: ${h}</p>
+   <p>ऐतिहासिक hit rate: ${rate} | Brier: ${brier}</p>
+  </div>`;
+ }).join("")+
+ "<p class='note'>यह पिछले रिकॉर्ड का विश्लेषण है, अगले राउंड की भविष्यवाणी नहीं।</p>";
 }
 
 function updateDashboard(){
- let a=liveRounds.slice(0,50),n=a.length,low=a.filter(r=>Number(r.value)<2).length,high=n-low;
+ let a=liveRounds.slice(0,50);
+ let n=a.length;
+ let low=a.filter(r=>Number(r.value)<2).length;
+ let high=n-low;
  let avg=n?a.reduce((s,r)=>s+Number(r.value),0)/n:0;
+
  document.getElementById("total50").textContent=n+" / 50";
  document.getElementById("low50").textContent="Low (2x से कम): "+low;
  document.getElementById("high50").textContent="High (2x या ऊपर): "+high;
  document.getElementById("avg50").textContent="Average: "+(n?avg.toFixed(2)+"x":"--");
- document.getElementById("percent50").textContent="High: "+(n?(high/n*100).toFixed(1):"--")+"% | Low: "+(n?(low/n*100).toFixed(1):"--")+"%";
- document.getElementById("history").textContent=liveRounds.slice(0,15).map((r,i)=>(i+1)+". "+Number(r.value).toFixed(2)+"x | "+r.id).join("\n")||"कोई रिकॉर्ड नहीं।";
- let last=liveRounds.slice(0,10),l=last.filter(r=>Number(r.value)<2).length,h=last.length-l;
- document.getElementById("trend").textContent=last.length<5?"WAITING":h>l?"HIGH TREND":l>h?"LOW TREND":"UNCERTAIN";
- document.getElementById("trendDetails").textContent="पिछले "+last.length+" rounds: Low "+l+", High "+h+". अगले राउंड का संकेत नहीं।";
+ document.getElementById("percent50").textContent=
+  "High: "+(n?(high/n*100).toFixed(1):"--")+
+  "% | Low: "+(n?(low/n*100).toFixed(1):"--")+"%";
+
+ document.getElementById("history").textContent=
+  liveRounds.slice(0,15).map((r,i)=>
+   (i+1)+". "+Number(r.value).toFixed(2)+"x | "+r.id
+  ).join("\n")||"कोई रिकॉर्ड नहीं।";
+
+ let last=liveRounds.slice(0,10);
+ let l=last.filter(r=>Number(r.value)<2).length;
+ let h=last.length-l;
+ document.getElementById("trend").textContent=
+  last.length<5?"WAITING":h>l?"HIGH TREND":l>h?"LOW TREND":"UNCERTAIN";
+ document.getElementById("trendDetails").textContent=
+  "पिछले "+last.length+" rounds: Low "+l+", High "+h+
+  ". अगले राउंड का संकेत नहीं।";
+
  if(pending){
-  document.getElementById("range").textContent=pending.low.toFixed(2)+"x – "+pending.high.toFixed(2)+"x";
-  document.getElementById("estimate").textContent=pending.point.toFixed(2)+"x";
+  document.getElementById("range").textContent=
+   pending.low.toFixed(2)+"x – "+pending.high.toFixed(2)+"x";
+  document.getElementById("estimate").textContent=
+   pending.point.toFixed(2)+"x";
   document.getElementById("risk").textContent="HISTORICAL ONLY";
-  document.getElementById("analysisReason").textContent="पिछले 20 रिकॉर्ड का ऐतिहासिक फैलाव; भविष्यवाणी नहीं।";
-  document.getElementById("pending").textContent="अगले अलग Live round के टेस्ट का इंतजार है।";
+  document.getElementById("analysisReason").textContent=
+   "पिछले 20 रिकॉर्ड का ऐतिहासिक फैलाव; भविष्यवाणी नहीं।";
+  document.getElementById("pending").textContent=
+   "अगले अलग Live round के टेस्ट का इंतजार है।";
  }else{
   document.getElementById("range").textContent="डेटा चाहिए";
   document.getElementById("estimate").textContent="--";
   document.getElementById("risk").textContent="UNVERIFIED";
-  document.getElementById("analysisReason").textContent="20 अलग-अलग Live rounds की जरूरत है।";
-  document.getElementById("pending").textContent="अगले अनुमान का इंतजार है।";
+  document.getElementById("analysisReason").textContent=
+   "20 अलग-अलग Live rounds की जरूरत है।";
+  document.getElementById("pending").textContent=
+   "अगले अनुमान का इंतजार है।";
  }
- let count=tests.length,hits=tests.filter(t=>t.hit).length;
- let err=count?tests.reduce((s,t)=>s+Number(t.error||0),0)/count:0;
+
+ let count=tests.length;
+ let hits=tests.filter(t=>t.hit).length;
+ let err=count?
+  tests.reduce((s,t)=>s+Number(t.error||0),0)/count:0;
+
  document.getElementById("testCount").textContent=count;
  document.getElementById("rangeHits").textContent=hits;
- document.getElementById("accuracy").textContent="रेंज हिट रेट: "+(count?(hits/count*100).toFixed(1)+"%":"--");
- document.getElementById("pointError").textContent="औसत अंतर: "+(count?err.toFixed(2)+"x":"--");
+ document.getElementById("accuracy").textContent=
+  "रेंज हिट रेट: "+(count?(hits/count*100).toFixed(1)+"%":"--");
+ document.getElementById("pointError").textContent=
+  "औसत अंतर: "+(count?err.toFixed(2)+"x":"--");
  updateTarget();
 }
 
 function downloadBackup(){
- let backup={date:new Date().toISOString(),live:liveRounds,manual:manualRounds,tests,pending,targetTests,targetPending};
+ let backup={
+  date:new Date().toISOString(),
+  live:liveRounds,
+  manual:manualRounds,
+  tests,
+  pending,
+  targetTests,
+  targetPending
+ };
  let blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
- let url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="super-aviator-backup.json";a.click();
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;
+ a.download="super-aviator-backup.json";
+ a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
+/* JETX DATA PARSER - handles both arrays and named band objects */
 async function loadJetX(){
- let status=document.getElementById("jetStatus"),out=document.getElementById("jetResults");
+ let status=document.getElementById("jetStatus");
+ let out=document.getElementById("jetResults");
  status.textContent="JetX dataset लोड हो रहा है...";
  out.textContent="";
+
  try{
   let res=await fetch(JETX_URL,{cache:"no-store"});
   if(!res.ok)throw Error("HTTP "+res.status);
+
   let data=await res.json();
-  if(data?.meta?.source!=="simulation")throw Error("Source simulation के रूप में verify नहीं हुआ।");
+  if(data?.meta?.source!=="simulation")
+   throw Error("Simulation source verify नहीं हुआ");
+
   let all=data?.windows?.all;
-  if(!all||!all.bands)throw Error("Dataset format समझ नहीं आया।");
-  let bands=all.bands;
-  let list=Array.isArray(bands)?bands:Object.entries(bands).map(([name,count])=>({name,count}));
-  let total=Number(all.rounds??all.total_rounds??data?.windows?.all?.total);
-  if(!Number.isFinite(total))total=list.reduce((s,b)=>s+Number(b.count||b.rounds||0),0);
-  let countAt=(keys)=>list.filter(b=>keys.includes(String(b.name??b.band??b.range??"").replace(/\s/g,"").toLowerCase())).reduce((s,b)=>s+Number(b.count||b.rounds||0),0);
-  let below2=countAt(["<2x","under2x","below2x","less2x"]);
-  let band2=countAt(["2-5x","2to5x","2x-5x"]);
-  let band5=countAt(["5-10x","5to10x","5x-10x"]);
-  let band10=countAt(["10-50x","10to50x","10x-50x"]);
-  let band50=countAt(["50x+","50+x","50plus"]);
-  let twoPlus=band2+band5+band10+band50;
-  let fivePlus=band5+band10+band50;
-  let tenPlus=band10+band50;
+  if(!all||!all.bands)throw Error("Band data नहीं मिला");
+
+  let raw=all.bands;
+  let labels=["<2x","2-5x","5-10x","10-50x","50x+"];
+
+  let entries=[];
+
+  if(Array.isArray(raw)){
+   entries=raw.map((v,i)=>({
+    label:labels[i]||("Band "+i),
+    count:Number(typeof v==="object"?
+     (v.count??v.rounds??v.value):v)
+   }));
+  }else{
+   entries=Object.entries(raw).map(([k,v])=>({
+    label:String(k),
+    count:Number(typeof v==="object"?
+     (v.count??v.rounds??v.value):v)
+   }));
+  }
+
+  entries=entries.filter(x=>
+   Number.isFinite(x.count)&&x.count>=0
+  );
+
+  if(!entries.length)throw Error("Band counts नहीं मिले");
+
+  function clean(s){
+   return String(s).toLowerCase()
+    .replace(/×/g,"x")
+    .replace(/\s/g,"")
+    .replace(/–|—/g,"-");
+  }
+
+  function getBand(patterns){
+   let row=entries.find(e=>
+    patterns.some(p=>p.test(clean(e.label)))
+   );
+   return row?row.count:0;
+  }
+
+  let below2=getBand([
+   /^<2x?$/,/^under2x?$/,/^below2x?$/
+  ]);
+  let b2=getBand([/^2-5x?$/,/^2to5x?$/,/^2x-5x$/]);
+  let b5=getBand([/^5-10x?$/,/^5to10x?$/,/^5x-10x$/]);
+  let b10=getBand([/^10-50x?$/,/^10to50x?$/,/^10x-50x$/]);
+  let b50=getBand([/^50x\+$/,/^50\+x?$/,/^50plusx?$/]);
+
+  /* If the API sends an array, its documented order is used above. */
+  let total=Number(all.rounds??all.total_rounds??all.total);
+  if(!Number.isFinite(total)||total<=0){
+   total=entries.reduce((s,e)=>s+e.count,0);
+  }
+
+  let twoPlus=b2+b5+b10+b50;
+  let fivePlus=b5+b10+b50;
+  let tenPlus=b10+b50;
+
   const pct=x=>total?(x/total*100).toFixed(2)+"%":"--";
-  status.textContent="SOURCE: SIMULATION | Model: "+(data.meta.model_version||"--")+" | Generated: "+(data.meta.generated_at||"--");
-  out.innerHTML=`<div class="target"><h3>JetX simulated all-time summary</h3>
-  <p>Rounds: <b>${total.toLocaleString()}</b></p>
-  <p>2x+: <b>${twoPlus.toLocaleString()} (${pct(twoPlus)})</b></p>
-  <p>5x+: <b>${fivePlus.toLocaleString()} (${pct(fivePlus)})</b></p>
-  <p>10x+: <b>${tenPlus.toLocaleString()} (${pct(tenPlus)})</b></p>
-  <p>15x+: <b>उपलब्ध नहीं</b> (10–50x band में अलग count नहीं)</p></div>
-  <p class="note">यह गणना केवल API में मिले simulated band counts से है। इसे असली गेम के observed results न समझें।</p>`;
+  const fmt=x=>Number(x).toLocaleString("en-IN");
+
+  status.textContent=
+   "SOURCE: SIMULATION | Model: "+
+   (data.meta.model_version||"--")+
+   " | Generated: "+(data.meta.generated_at||"--");
+
+  out.innerHTML=`
+   <div class="target">
+    <h3>JetX simulated all-time summary</h3>
+    <p>Rounds: <b>${fmt(total)}</b></p>
+    <p>2x+: <b>${fmt(twoPlus)} (${pct(twoPlus)})</b></p>
+    <p>5x+: <b>${fmt(fivePlus)} (${pct(fivePlus)})</b></p>
+    <p>10x+: <b>${fmt(tenPlus)} (${pct(tenPlus)})</b></p>
+    <p>15x+: <b>अलग आँकड़ा उपलब्ध नहीं</b></p>
+   </div>
+   <p class="note">Band counts: ${entries.map(e=>
+    e.label+": "+fmt(e.count)).join(" | ")}</p>
+   <p class="note">यह simulated/model-based डेटा है, असली गेम के देखे गए परिणाम नहीं।</p>
+  `;
+
  }catch(e){
-  status.textContent="JetX डेटा लोड नहीं हुआ: "+e.message+" — संभव है वेबसाइट browser request को block कर रही हो (CORS)।";
+  status.textContent=
+   "JetX डेटा लोड नहीं हुआ: "+e.message+
+   " — वेबसाइट CORS या नेटवर्क से request रोक सकती है।";
  }
 }
 
