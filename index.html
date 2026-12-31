@@ -1,300 +1,53 @@
-
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUPER AVIATOR AI</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:14px;background:#080e19;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:12px}
-h1{color:#ff405c}
-.card{background:#151f30;border:1px solid #293b55;border-radius:15px;padding:16px;margin:14px 0}
-h2{font-size:17px;color:#ff7588}
-.value{font-size:27px;font-weight:bold;margin:12px 0;overflow-wrap:anywhere}
-.small{font-size:13px;color:#b8c5d8;line-height:1.6;white-space:pre-line}
-button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:9px;background:#e93654;color:white;font-size:16px;font-weight:bold}
-input{width:100%;padding:13px;margin-top:10px;border-radius:9px;border:1px solid #40516c;background:#0b1422;color:white;font-size:17px}
-hr{border:0;border-top:1px solid #34445c;margin:12px 0}
-.green{color:#31e69a}.yellow{color:#ffd45b}
-.target{border:1px solid #34445c;border-radius:10px;padding:12px;margin:10px 0;background:#0d1727}
-.target h3{margin:0 0 7px;color:#ffd45b;font-size:16px}
-.secondary{background:#35445c}
-</style>
-</head>
-<body>
-<header>
-<h1>🚀 SUPER AVIATOR AI</h1>
-<p class="small">LIVE DATA • AI ANALYSIS • HISTORICAL STATISTICS</p>
-</header>
-
-<button onclick="downloadBackup()">⬇️ DOWNLOAD BACKUP</button>
-
-<div class="card">
-<h2>📡 LIVE AVIATOR DATA</h2>
-<div class="value" id="liveMultiplier">--</div>
-<p class="small" id="liveStatus">Connecting...</p>
-<p class="small" id="roundId">Round ID: --</p>
-<button onclick="loadLive()">CHECK LIVE DATA</button>
-</div>
-
-<div class="card">
-<h2>🧠 VAAYA AI ANALYSIS</h2>
-<p class="small">AI आपके रिकॉर्ड किए गए पुराने rounds का विश्लेषण करेगा। यह अगले multiplier की पक्की भविष्यवाणी नहीं कर सकता।</p>
-<button onclick="runAI()">RUN AI ANALYSIS</button>
-<p class="small" id="aiStatus">कम से कम 5 live rounds रिकॉर्ड करें।</p>
-<div class="target small" id="aiResult">AI रिपोर्ट यहाँ दिखाई देगी।</div>
-</div>
-
-<div class="card">
-<h2>🎯 HISTORICAL TARGET STATS</h2>
-<p class="small">पिछले रिकॉर्ड में कितनी बार multiplier लक्ष्य तक पहुँचा।</p>
-<div id="targetDashboard" class="small">20 Live rounds की जरूरत है।</div>
-</div>
-
-<div class="card">
-<h2>📊 LAST 50 ROUNDS</h2>
-<div class="value yellow" id="total50">0 / 50</div>
-<p class="small" id="low50">Low: 0</p>
-<p class="small" id="high50">High: 0</p>
-<p class="small" id="avg50">Average: --</p>
-</div>
-
-<div class="card">
-<h2>📈 TREND SUMMARY</h2>
-<div class="value yellow" id="trend">WAITING</div>
-<p class="small" id="trendDetails">डेटा का इंतजार है।</p>
-</div>
-
-<div class="card">
-<h2>📋 RECENT LIVE ROUNDS</h2>
-<div class="small" id="history">कोई रिकॉर्ड नहीं।</div>
-</div>
-
-<div class="card">
-<h2>✍️ MANUAL ROUND ENTRY</h2>
-<input id="manualValue" type="number" min="1" step="0.01" placeholder="Multiplier जैसे 2.50">
-<button onclick="addManual()">ADD ROUND</button>
-<p class="small" id="manualMessage"></p>
-</div>
-
-<div class="card">
-<h2>⚙️ SETTINGS & DATA SAFETY</h2>
-<p class="small">Live refresh हर 15 सेकंड में होगा। API बंद होने पर live data नहीं आएगा। Backup समय-समय पर डाउनलोड करें।</p>
-<button class="secondary" onclick="downloadBackup()">DOWNLOAD BACKUP</button>
-</div>
-
+*{box-sizing:border-box}body{margin:0;padding:14px;max-width:850px;margin:auto;background:#080e19;color:#f4f7ff;font:15px Arial}
+header{text-align:center;padding:12px}h1{color:#ff4968;font-size:27px}h2{font-size:17px;color:#ff8297;margin:0 0 12px}
+.card{background:#151f30;border:1px solid #293b55;border-radius:15px;padding:16px;margin:13px 0}
+.sub{color:#aebbd0;font-size:13px;line-height:1.55}.row{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:120px;background:#0c1728;border:1px solid #30415d;border-radius:11px;padding:12px}
+.big{font-size:24px;font-weight:bold;margin:5px 0}.yellow{color:#ffd36a}
+button{border:0;border-radius:9px;padding:12px;background:#e93654;color:white;font-weight:bold;font-size:15px;width:100%;margin-top:9px}
+.secondary{background:#35445c}input{width:100%;padding:12px;border-radius:9px;border:1px solid #40516c;background:#0b1422;color:white;font-size:16px;margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #30415d}th{color:#ffd36a}
+.note{border-left:3px solid #e6b64b;padding:9px 11px;background:#211e19;border-radius:6px;color:#f4dba0;font-size:13px;line-height:1.5}
+a{color:#8fc9ff}pre{white-space:pre-wrap;word-break:break-word}
+</style></head><body>
+<header><h1>🚀 SUPER AVIATOR AI</h1><div class="sub">AVIATOR STATISTICS • DATA DASHBOARD</div></header>
+<section class="card"><h2>🌐 FREE PUBLIC DATASET</h2>
+<div class="row"><div class="stat"><div class="sub">DATA SOURCE TYPE</div><div class="big yellow" id="sourceType">Loading…</div></div><div class="stat"><div class="sub">PROVIDER LABEL</div><div class="big" id="provider">—</div></div></div>
+<p class="sub" id="status">Dataset से संपर्क हो रहा है…</p>
+<div class="note">यह public dataset simulated/model-based और aggregated statistics देता है। यह 777CCD या SPRIBE का live feed नहीं है। इसमें हर individual round की multiplier history प्रकाशित नहीं होती।</div>
+<button onclick="loadDataset()">↻ REFRESH DATASET</button></section>
+<section class="card"><h2>📊 DATASET WINDOWS</h2><div id="windows" class="sub">लोड हो रहा है…</div></section>
+<section class="card"><h2>🏆 AGGREGATED RECORDS</h2><div id="records" class="sub">लोड हो रहा है…</div></section>
+<section class="card"><h2>📈 TARGET STATISTICS</h2>
+<div class="note">API individual rounds नहीं देती। इसलिए 2x/5x/10x/15x के exact round hit counts निकालना संभव नहीं है। 10x+ की aggregate दर उपलब्ध हो सकती है। कोई भी आँकड़ा अगले राउंड की भविष्यवाणी नहीं करता।</div>
+<div id="targetInfo" class="sub" style="margin-top:10px">डेटा आने पर यहाँ aggregate जानकारी दिखेगी।</div></section>
+<section class="card"><h2>✍️ MY ROUND NOTEBOOK</h2>
+<p class="sub">यहाँ अपने देखे हुए rounds सेव कर सकते हैं। ये manually दर्ज रिकॉर्ड हैं, automatic live data नहीं।</p>
+<input id="roundId" placeholder="Round ID (optional)" inputmode="numeric">
+<input id="multiplier" type="number" min="1" max="100000" step="0.01" placeholder="Multiplier जैसे 2.28">
+<button onclick="addRound()">SAVE MY ROUND</button><p class="sub" id="entryStatus"></p>
+<div id="myHistory" class="sub">अभी कोई personal round सेव नहीं है।</div>
+<button class="secondary" onclick="downloadBackup()">⬇ DOWNLOAD BACKUP</button>
+<button class="secondary" onclick="clearHistory()">CLEAR MY NOTEBOOK</button></section>
+<section class="card"><h2>ℹ️ SOURCE & UPDATE</h2>
+<p class="sub">Source: Aviator statistics, aviatorstats.com • CC BY 4.0</p>
+<p class="sub">Dataset रोज़ लगभग 00:40 UTC पर अपडेट होता है। Refresh बटन फिर से fetch करता है; हर 15 सेकंड में नए game rounds नहीं आते।</p>
+<p class="sub"><a href="https://aviatorstats.com/aviator/dataset" target="_blank" rel="noopener">Dataset documentation</a> · <a href="https://aviatorstats.com/api/v1/game.json" target="_blank" rel="noopener">JSON API</a></p>
+<div class="note">Crash-game का अगला multiplier भरोसे से बताने वाला predictor उपलब्ध नहीं है। पिछले परिणाम अगले परिणाम को तय नहीं करते।</div></section>
 <script>
-"use strict";
-
-const API_URL="/api/live";
-const AI_URL="/api/ai";
-const TARGETS=[2,5,10,15];
-
-function readStore(key,fallback){
- try{
-  const v=JSON.parse(localStorage.getItem(key)||"null");
-  return v===null?fallback:v;
- }catch(e){return fallback;}
-}
-function arr(v){return Array.isArray(v)?v:[];}
-
-let liveRounds=arr(readStore("aviatorLive",[]));
-let manualRounds=arr(readStore("aviatorManual",[]));
-let tests=arr(readStore("aviatorTests",[]));
-let pending=readStore("aviatorPending",null);
-let targetTests=arr(readStore("aviatorTargetTests",[]));
-let targetPending=readStore("aviatorTargetPending",null);
-let loading=false;
-
-function saveData(){
- localStorage.setItem("aviatorLive",JSON.stringify(liveRounds));
- localStorage.setItem("aviatorManual",JSON.stringify(manualRounds));
- localStorage.setItem("aviatorTests",JSON.stringify(tests));
- localStorage.setItem("aviatorPending",JSON.stringify(pending));
- localStorage.setItem("aviatorTargetTests",JSON.stringify(targetTests));
- localStorage.setItem("aviatorTargetPending",JSON.stringify(targetPending));
-}
-
-function settle(actual,id){
- if(pending&&String(pending.basedOn)!==String(id)){
-  tests.unshift({
-   actual,low:pending.low,high:pending.high,point:pending.point,
-   hit:actual>=pending.low&&actual<=pending.high,
-   error:Math.abs(actual-pending.point)
-  });
-  tests=tests.slice(0,1000);
-  pending=null;
- }
- if(targetPending&&String(targetPending["2"]?.basedOn)!==String(id)){
-  TARGETS.forEach(t=>{
-   const p=targetPending[String(t)];
-   if(!p)return;
-   const hit=actual>=t;
-   targetTests.unshift({
-    target:t,probability:p.probability,actual,hit,
-    brier:Math.pow(p.probability-(hit?1:0),2)
-   });
-  });
-  targetTests=targetTests.slice(0,4000);
-  targetPending=null;
- }
-}
-
-function makeTargets(){
- const a=liveRounds.slice(0,100);
- if(a.length<20)return null;
- const result={};
- TARGETS.forEach(t=>{
-  const hits=a.filter(r=>Number(r.value)>=t).length;
-  result[String(t)]={
-   probability:(hits+1)/(a.length+2),
-   basedOn:String(liveRounds[0].id)
-  };
- });
- return result;
-}
-
-async function loadLive(){
- if(loading)return;
- loading=true;
- document.getElementById("liveStatus").textContent="Connecting...";
- try{
-  const res=await fetch(API_URL,{cache:"no-store"});
-  const data=await res.json();
-  if(!res.ok)throw Error(data.error||"API error "+res.status);
-  const game=data?.games?.[0];
-  const latest=game?.latest;
-  if(!latest)throw Error("Live game data नहीं मिला");
-  const id=String(latest.round_id);
-  const value=Number(latest.multiplier);
-  const age=Number(game.age_seconds??data.age_seconds);
-  if(!id||id==="undefined"||!Number.isFinite(value)||value<1)
-   throw Error("Invalid round data");
-  if(data.stale===true||game.stale===true||(Number.isFinite(age)&&age>60))
-   throw Error("Data पुराना है; save नहीं किया");
-
-  document.getElementById("liveMultiplier").textContent=value.toFixed(2)+"x";
-  document.getElementById("roundId").textContent="Round ID: "+id;
-  document.getElementById("liveStatus").textContent=
-   (game.game_name||"Aviator")+" | Age: "+(Number.isFinite(age)?age.toFixed(1):"--")+" sec";
-
-  if(!liveRounds.some(r=>String(r.id)===id)){
-   settle(value,id);
-   liveRounds.unshift({id,value,time:new Date().toISOString()});
-   liveRounds=liveRounds.slice(0,500);
-   pending=null;
-   targetPending=makeTargets();
-   saveData();
-  }else{
-   document.getElementById("liveStatus").textContent+=" | पहले से saved";
-  }
-  updateDashboard();
- }catch(e){
-  document.getElementById("liveStatus").textContent="API/Data: "+e.message;
- }finally{loading=false;}
-}
-
-function addManual(){
- const el=document.getElementById("manualValue");
- const value=Number(el.value);
- if(!Number.isFinite(value)||value<1||value>100000){
-  document.getElementById("manualMessage").textContent="सही multiplier डालें।";
-  return;
- }
- manualRounds.unshift({value,time:new Date().toISOString()});
- manualRounds=manualRounds.slice(0,500);
- el.value="";
- saveData();
- document.getElementById("manualMessage").textContent=
-  "Manual round saved. यह live statistics में शामिल नहीं होगा।";
-}
-
-function updateDashboard(){
- const a=liveRounds.slice(0,50);
- const n=a.length;
- const low=a.filter(r=>Number(r.value)<2).length;
- const high=n-low;
- const avg=n?a.reduce((s,r)=>s+Number(r.value),0)/n:0;
-
- document.getElementById("total50").textContent=n+" / 50";
- document.getElementById("low50").textContent="Low (2x से कम): "+low;
- document.getElementById("high50").textContent="High (2x या ऊपर): "+high;
- document.getElementById("avg50").textContent="Average: "+(n?avg.toFixed(2)+"x":"--");
-
- const last=liveRounds.slice(0,10);
- const l=last.filter(r=>Number(r.value)<2).length;
- const h=last.length-l;
- document.getElementById("trend").textContent=
-  last.length<5?"WAITING":h>l?"HIGH TREND":l>h?"LOW TREND":"UNCERTAIN";
- document.getElementById("trendDetails").textContent=
-  "पिछले "+last.length+" rounds: Low "+l+", High "+h+
-  ". यह अगले round का संकेत नहीं है।";
-
- document.getElementById("history").textContent=
-  liveRounds.slice(0,30).map((r,i)=>
-   (i+1)+". "+Number(r.value).toFixed(2)+"x | "+r.id
-  ).join("\n")||"कोई रिकॉर्ड नहीं।";
-
- const box=document.getElementById("targetDashboard");
- if(n<20){
-  box.textContent="कम से कम 20 Live rounds चाहिए। अभी "+n+" हैं।";
-  return;
- }
- box.innerHTML=TARGETS.map(t=>{
-  const count=liveRounds.slice(0,100).filter(r=>Number(r.value)>=t).length;
-  const sample=liveRounds.slice(0,100).length;
-  const rate=(count/sample*100).toFixed(1);
-  const done=targetTests.filter(x=>Number(x.target)===t);
-  const hits=done.filter(x=>x.hit).length;
-  return `<div class="target"><h3>${t}x या उससे ऊपर</h3>
-  <p>पिछले ${sample} rounds में: ${count} बार (${rate}%)</p>
-  <p>Test records: ${done.length} | Hits: ${hits}</p></div>`;
- }).join("")+"<p>पुराने परिणाम भविष्य की गारंटी नहीं देते।</p>";
-}
-
-async function runAI(){
- const status=document.getElementById("aiStatus");
- const output=document.getElementById("aiResult");
- status.textContent="Vaaya AI से विश्लेषण माँगा जा रहा है...";
- output.textContent="";
- try{
-  const rounds=liveRounds.slice(0,100).map(r=>({
-   round_id:String(r.id),multiplier:Number(r.value)
-  }));
-  if(rounds.length<5)throw Error("कम से कम 5 live rounds रिकॉर्ड करें।");
-  const response=await fetch(AI_URL,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({rounds})
-  });
-  const data=await response.json();
-  if(!response.ok)throw Error(data.error||"AI request failed");
-  status.textContent="AI analysis complete | "+(data.model||"Vaaya AI");
-  output.textContent=data.analysis||"AI ने खाली जवाब दिया।";
- }catch(e){
-  status.textContent="AI error: "+e.message;
- }
-}
-
-function downloadBackup(){
- const backup={
-  date:new Date().toISOString(),
-  live:liveRounds,manual:manualRounds,tests,pending,targetTests,targetPending
- };
- const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="super-aviator-backup.json";
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1500);
-}
-
-updateDashboard();
-loadLive();
-setInterval(loadLive,15000);
-</script>
-</body>
-</html>
+const API='https://aviatorstats.com/api/v1/game.json', STORE='superAviatorNotebookV2';
+let notebook=[];try{const x=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(x))notebook=x}catch(e){}
+function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function arrays(d){if(Array.isArray(d))return d;if(!d||typeof d!=='object')return[];for(const k of ['windows','records','daily','data','results'])if(Array.isArray(d[k]))return d[k];return[]}
+function table(items,kind){if(!items.length)return '<p class="sub">इस response में यह तालिका उपलब्ध नहीं है।</p>';return '<table><thead><tr><th>Period / Date</th><th>Rounds</th><th>Average</th><th>Maximum</th><th>10x+ rate</th></tr></thead><tbody>'+items.slice(0,40).map(x=>'<tr><td>'+safe(x.period||x.date||x.period_end||x.day)+'</td><td>'+safe(x.total_rounds)+'</td><td>'+safe(x.avg_multiplier)+'x</td><td>'+safe(x.max_multiplier)+'x</td><td>'+safe(x.big_round_rate_pct)+'%</td></tr>').join('')+'</tbody></table>'}
+async function loadDataset(){const s=document.getElementById('status');s.textContent='API से डेटा लाया जा रहा है…';try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json(),m=d.meta||{},g=d.game||{};document.getElementById('sourceType').textContent=m.source||'Unknown';document.getElementById('provider').textContent=g.provider||'Aviator';s.textContent='Fetched: '+new Date().toLocaleString()+' • '+(m.disclaimer||'Aggregated data');const a=arrays(d);document.getElementById('windows').innerHTML=table(a,'windows');document.getElementById('records').innerHTML=table(a,'records');const item=a.find(x=>x.big_round_rate_pct!==undefined);document.getElementById('targetInfo').textContent=item?'10x+ aggregate rate: '+item.big_round_rate_pct+'% • Average: '+item.avg_multiplier+'x • Maximum: '+item.max_multiplier+'x • Period: '+(item.period||'—'):'Individual 2x/5x/10x/15x counts इस dataset में उपलब्ध नहीं हैं।';}catch(e){s.textContent='Dataset load नहीं हुआ: '+e.message+'. Internet जाँचें और Refresh दबाएँ।';document.getElementById('sourceType').textContent='Offline';document.getElementById('windows').textContent='डेटा उपलब्ध नहीं।';document.getElementById('records').textContent='डेटा उपलब्ध नहीं।';}}
+function addRound(){const id=document.getElementById('roundId').value.trim(),v=Number(document.getElementById('multiplier').value);if(!Number.isFinite(v)||v<1||v>100000){document.getElementById('entryStatus').textContent='सही multiplier डालें (1 या अधिक)।';return}if(id&&notebook.some(x=>x.id===id)){document.getElementById('entryStatus').textContent='यह Round ID पहले से सेव है।';return}notebook.unshift({id:id||'Manual-'+Date.now(),value:v,time:new Date().toISOString()});notebook=notebook.slice(0,500);localStorage.setItem(STORE,JSON.stringify(notebook));document.getElementById('roundId').value='';document.getElementById('multiplier').value='';document.getElementById('entryStatus').textContent='Personal record सेव हो गया।';renderNotebook()}
+function renderNotebook(){const h=document.getElementById('myHistory');if(!notebook.length){h.textContent='अभी कोई personal round सेव नहीं है।';return}h.innerHTML='<table><thead><tr><th>Round ID</th><th>Multiplier</th><th>Time</th></tr></thead><tbody>'+notebook.slice(0,100).map(x=>'<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+safe(new Date(x.time).toLocaleString())+'</td></tr>').join('')+'</tbody></table><p class="sub">कुल personal records: '+notebook.length+'</p>'}
+function downloadBackup(){const b=new Blob([JSON.stringify({exported_at:new Date().toISOString(),rounds:notebook},null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='super-aviator-ai-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function clearHistory(){if(!confirm('सभी personal records मिटाएँ?'))return;notebook=[];localStorage.setItem(STORE,'[]');renderNotebook()}
+renderNotebook();loadDataset();
+</script></body></html>
