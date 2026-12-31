@@ -18,6 +18,8 @@ button:disabled{opacity:.65;cursor:wait}.secondary{background:#35445c}
 input{width:100%;padding:12px;border-radius:9px;border:1px solid #40516c;background:#0b1422;color:white;font-size:16px;margin:7px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #30415d;vertical-align:top}th{color:#ffd36a}
 .note{border-left:3px solid #e6b64b;padding:9px 11px;background:#211e19;border-radius:6px;color:#f4dba0;font-size:13px;line-height:1.5}a{color:#8fc9ff}
+
+.trendbar{display:grid;grid-template-columns:88px 1fr 58px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.track{height:13px;background:#26364d;border-radius:8px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3987e8,#53d2c2);border-radius:8px}.trendmetric{background:#0c1728;border:1px solid #30415d;border-radius:10px;padding:10px;flex:1;min-width:130px}
 </style>
 </head>
 <body>
@@ -38,6 +40,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <h2>🔎 DATA QUALITY CHECK</h2>
 <p class="sub">यह जाँच बताती है कि API से मिले aggregate records में कौन-से फ़ील्ड मौजूद या अनुपलब्ध हैं। यह live round verification नहीं है।</p>
 <div id="dataQuality" class="sub">डेटा आने पर जाँच होगी…</div>
+</section>
+
+<section class="card">
+<h2>📉 DATA TREND & DATE COMPARISON</h2>
+<p class="sub">यह chart API के aggregate records में उपलब्ध rounds की तुलना दिखाता है। यह individual game rounds या अगले multiplier की prediction नहीं है।</p>
+<div id="datasetTrend" class="sub">डेटा आने पर chart बनेगा…</div>
 </section>
 
 <section class="card">
@@ -108,6 +116,24 @@ function renderDataQuality(items,meta,game){
  '<p class="sub">नोट: “Missing” का अर्थ API response में उस फ़ील्ड का मान नहीं मिला। यह अपने-आप में API या गेम के गलत होने का प्रमाण नहीं है।</p>';
 }
 
+function renderDatasetTrend(items){
+ const el=document.getElementById('datasetTrend');if(!el)return;
+ const rows=(items||[]).map(x=>{const v=rowData(x);return {period:String(v.period),rounds:Number(v.rounds),maximum:Number(v.maximum),date:Date.parse(v.period)};})
+  .filter(x=>Number.isFinite(x.rounds)&&x.rounds>=0)
+  .sort((a,b)=>(Number.isFinite(a.date)?a.date:0)-(Number.isFinite(b.date)?b.date:0));
+ if(!rows.length){el.textContent='इस dataset में chart बनाने के लिए numeric Rounds उपलब्ध नहीं हैं।';return;}
+ const recent=rows.slice(-10),maxRounds=Math.max(1,...recent.map(x=>x.rounds));
+ const chart=recent.map(x=>'<div class="trendbar"><span>'+safe(x.period)+'</span><div class="track"><div class="fill" style="width:'+Math.max(1,(x.rounds/maxRounds)*100)+'%"></div></div><b>'+x.rounds.toLocaleString()+'</b></div>').join('');
+ let compare='<p class="sub">तुलना के लिए कम-से-कम दो तारीखों का डेटा चाहिए।</p>';
+ if(rows.length>=2){
+  const prev=rows[rows.length-2],latest=rows[rows.length-1],diff=latest.rounds-prev.rounds;
+  const pct=prev.rounds?((diff/prev.rounds)*100).toFixed(1)+'%':'गणना उपलब्ध नहीं';
+  const maxText=Number.isFinite(latest.maximum)&&Number.isFinite(prev.maximum)?latest.maximum.toLocaleString()+'x बनाम '+prev.maximum.toLocaleString()+'x':'उपलब्ध नहीं';
+  compare='<div class="row"><div class="trendmetric"><div class="sub">LATEST PERIOD</div><b>'+safe(latest.period)+'</b><div class="big">'+latest.rounds.toLocaleString()+'</div><div class="sub">Rounds</div></div><div class="trendmetric"><div class="sub">PREVIOUS PERIOD</div><b>'+safe(prev.period)+'</b><div class="big">'+prev.rounds.toLocaleString()+'</div><div class="sub">Rounds</div></div></div><p class="sub">Rounds में बदलाव: <b>'+ (diff>0?'+':'')+diff.toLocaleString()+'</b> ('+pct+'). Maximum comparison: '+maxText+'.</p>';
+ }
+ el.innerHTML='<p class="sub">आखिरी '+recent.length+' उपलब्ध date records — Rounds</p>'+chart+compare+'<p class="sub">नोट: यह केवल dataset में प्रकाशित aggregate counts की तुलना है। अधिक rounds का अर्थ multiplier बढ़ना या अगला round बड़ा होना नहीं है।</p>';
+}
+
 function renderChangeHistory(){
  const el=document.getElementById('changeHistory');if(!el)return;
  if(!changeHistory.length){el.textContent='अभी कोई सफल जाँच सेव नहीं हुई है।';return;}
@@ -143,7 +169,7 @@ async function loadDataset(){
   document.getElementById('provider').textContent=g.provider||'Aviator';
   s.textContent='आखिरी सफल जाँच: '+fetched.toLocaleString()+' • '+(m.disclaimer||'Aggregated data');
   aStatus.textContent='Auto-check चालू: हर 30 मिनट • अगली जाँच लगभग '+new Date(lastDatasetCheck+1800000).toLocaleTimeString()+' • Dataset स्वयं लगभग रोज़ अपडेट होता है।';
-  const items=arrays(d);renderDataQuality(items,m,g);saveDatasetSnapshot(items,m,g);
+  const items=arrays(d);renderDataQuality(items,m,g);renderDatasetTrend(items);saveDatasetSnapshot(items,m,g);
   document.getElementById('windows').innerHTML=table(items);document.getElementById('records').innerHTML=table(items);
   const item=items.find(x=>rowData(x).rate!=='—');
   if(item){const v=rowData(item);document.getElementById('targetInfo').textContent='10x+ aggregate rate: '+displayNumber(v.rate,'%')+' • Average: '+displayNumber(v.average,'x')+' • Maximum: '+displayNumber(v.maximum,'x')+' • Period: '+v.period;}
@@ -153,7 +179,7 @@ async function loadDataset(){
   aStatus.textContent='Auto-check चालू है: अगली कोशिश 30 मिनट में होगी।';
   document.getElementById('sourceType').textContent='Offline';
   document.getElementById('windows').textContent='डेटा उपलब्ध नहीं।';document.getElementById('records').textContent='डेटा उपलब्ध नहीं।';
-  document.getElementById('dataQuality').textContent='API जाँच असफल रही; अभी quality report नहीं बन सकी।';
+  document.getElementById('dataQuality').textContent='API जाँच असफल रही; अभी quality report नहीं बन सकी।';document.getElementById('datasetTrend').textContent='API जाँच असफल रही; chart उपलब्ध नहीं है।';
  }finally{datasetLoading=false;}
 }
 function addRound(){
