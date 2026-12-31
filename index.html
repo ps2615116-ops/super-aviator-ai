@@ -35,6 +35,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <section class="card"><h2>🏆 AGGREGATED RECORDS</h2><div id="records" class="sub">लोड हो रहा है…</div></section>
 
 <section class="card">
+<h2>🔎 DATA QUALITY CHECK</h2>
+<p class="sub">यह जाँच बताती है कि API से मिले aggregate records में कौन-से फ़ील्ड मौजूद या अनुपलब्ध हैं। यह live round verification नहीं है।</p>
+<div id="dataQuality" class="sub">डेटा आने पर जाँच होगी…</div>
+</section>
+
+<section class="card">
 <h2>🕘 AUTO DATA CHECK HISTORY</h2>
 <p class="sub">हर सफल API जाँच का समय सेव होगा। Dataset बदला हो तो बदलाव और वही हो तो “कोई बदलाव नहीं” दिखेगा। यह individual game rounds की history नहीं है।</p>
 <div id="changeHistory" class="sub">अभी कोई सफल जाँच सेव नहीं हुई है।</div>
@@ -78,6 +84,30 @@ function rowData(x){return {period:getField(x,['period','date','period_end','day
 function displayNumber(v,s){if(v==='—')return '—';const n=Number(v);return Number.isFinite(n)?String(v)+s:String(v);}
 function table(items){if(!items.length)return '<p class="sub">इस response में तालिका उपलब्ध नहीं है।</p>';return '<div style="overflow-x:auto"><table><thead><tr><th>Period / Date</th><th>Rounds</th><th>Average</th><th>Maximum</th><th>10x+ rate</th></tr></thead><tbody>'+items.slice(0,40).map(x=>{const v=rowData(x);return '<tr><td>'+safe(v.period)+'</td><td>'+safe(v.rounds)+'</td><td>'+safe(displayNumber(v.average,'x'))+'</td><td>'+safe(displayNumber(v.maximum,'x'))+'</td><td>'+safe(displayNumber(v.rate,'%'))+'</td></tr>';}).join('')+'</tbody></table></div>';}
 
+function renderDataQuality(items,meta,game){
+ const el=document.getElementById('dataQuality');if(!el)return;
+ if(!Array.isArray(items)||!items.length){el.innerHTML='<p>जाँच के लिए कोई aggregate row उपलब्ध नहीं है।</p>';return;}
+ const fields=[['Period / Date','period'],['Rounds','rounds'],['Average multiplier','average'],['Maximum multiplier','maximum'],['10x+ rate','rate']];
+ const values=items.map(rowData);
+ const present=k=>values.filter(v=>v[k]!==undefined&&v[k]!==null&&v[k]!=='—'&&String(v[k]).trim()!=='').length;
+ const missing=fields.map(([label,key])=>({label,key,count:items.length-present(key)}));
+ const numericKeys=['rounds','average','maximum','rate'];
+ const invalid={};
+ numericKeys.forEach(k=>{invalid[k]=values.filter(v=>v[k]!=='—'&&(!Number.isFinite(Number(v[k]))||Number(v[k])<0)).length;});
+ const periods=values.map(v=>String(v.period)).filter(x=>x!=='—');
+ const duplicatePeriods=periods.length-new Set(periods).size;
+ const missingTotal=missing.reduce((s,x)=>s+x.count,0);
+ const anyInvalid=Object.values(invalid).some(n=>n>0);
+ const status=missingTotal===0&&!anyInvalid&&duplicatePeriods===0?'सभी जाँचे गए फ़ील्ड उपलब्ध':'कुछ फ़ील्ड अनुपलब्ध / जाँच योग्य';
+ el.innerHTML='<div class="row"><div class="stat"><div class="sub">DATA ROWS</div><div class="big">'+items.length+'</div></div><div class="stat"><div class="sub">DUPLICATE PERIODS</div><div class="big">'+duplicatePeriods+'</div></div><div class="stat"><div class="sub">QUALITY STATUS</div><div class="big" style="font-size:16px">'+status+'</div></div></div>'+
+ '<p class="sub">Source: '+safe(meta.source||'Unknown')+' • Provider: '+safe(game.provider||'Unknown')+'</p>'+
+ '<div style="overflow-x:auto"><table><thead><tr><th>फ़ील्ड</th><th>उपलब्ध rows</th><th>Missing rows</th></tr></thead><tbody>'+
+ fields.map(([label,key])=>'<tr><td>'+label+'</td><td>'+present(key)+'</td><td>'+(items.length-present(key))+'</td></tr>').join('')+
+ '</tbody></table></div>'+
+ '<p class="sub">Numeric check — Rounds: '+invalid.rounds+' invalid • Average: '+invalid.average+' invalid • Maximum: '+invalid.maximum+' invalid • 10x+ rate: '+invalid.rate+' invalid.</p>'+
+ '<p class="sub">नोट: “Missing” का अर्थ API response में उस फ़ील्ड का मान नहीं मिला। यह अपने-आप में API या गेम के गलत होने का प्रमाण नहीं है।</p>';
+}
+
 function renderChangeHistory(){
  const el=document.getElementById('changeHistory');if(!el)return;
  if(!changeHistory.length){el.textContent='अभी कोई सफल जाँच सेव नहीं हुई है।';return;}
@@ -113,7 +143,7 @@ async function loadDataset(){
   document.getElementById('provider').textContent=g.provider||'Aviator';
   s.textContent='आखिरी सफल जाँच: '+fetched.toLocaleString()+' • '+(m.disclaimer||'Aggregated data');
   aStatus.textContent='Auto-check चालू: हर 30 मिनट • अगली जाँच लगभग '+new Date(lastDatasetCheck+1800000).toLocaleTimeString()+' • Dataset स्वयं लगभग रोज़ अपडेट होता है।';
-  const items=arrays(d);saveDatasetSnapshot(items,m,g);
+  const items=arrays(d);renderDataQuality(items,m,g);saveDatasetSnapshot(items,m,g);
   document.getElementById('windows').innerHTML=table(items);document.getElementById('records').innerHTML=table(items);
   const item=items.find(x=>rowData(x).rate!=='—');
   if(item){const v=rowData(item);document.getElementById('targetInfo').textContent='10x+ aggregate rate: '+displayNumber(v.rate,'%')+' • Average: '+displayNumber(v.average,'x')+' • Maximum: '+displayNumber(v.maximum,'x')+' • Period: '+v.period;}
@@ -123,6 +153,7 @@ async function loadDataset(){
   aStatus.textContent='Auto-check चालू है: अगली कोशिश 30 मिनट में होगी।';
   document.getElementById('sourceType').textContent='Offline';
   document.getElementById('windows').textContent='डेटा उपलब्ध नहीं।';document.getElementById('records').textContent='डेटा उपलब्ध नहीं।';
+  document.getElementById('dataQuality').textContent='API जाँच असफल रही; अभी quality report नहीं बन सकी।';
  }finally{datasetLoading=false;}
 }
 function addRound(){
