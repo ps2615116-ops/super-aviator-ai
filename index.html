@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="hi">
 <head>
@@ -7,204 +8,445 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;max-width:850px;margin:auto;background:#080e19;color:#f4f7ff;font:15px Arial}
-header{text-align:center;padding:12px}h1{color:#ff4968;font-size:27px}
+header{text-align:center;padding:12px}
+h1{color:#ff4968;font-size:27px}
 h2{font-size:17px;color:#ff8297;margin:0 0 12px}
 .card{background:#151f30;border:1px solid #293b55;border-radius:15px;padding:16px;margin:13px 0}
 .sub{color:#aebbd0;font-size:13px;line-height:1.55}
-.row{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:120px;background:#0c1728;border:1px solid #30415d;border-radius:11px;padding:12px}
-.big{font-size:24px;font-weight:bold;margin:5px 0}.yellow{color:#ffd36a}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:#0c1728;border:1px solid #30415d;border-radius:11px;padding:12px}
+.big{font-size:24px;font-weight:bold;margin:5px 0}
+.yellow{color:#ffd36a}
 button{border:0;border-radius:9px;padding:12px;background:#e93654;color:white;font-weight:bold;font-size:15px;width:100%;margin-top:9px;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.65;cursor:wait}.secondary{background:#35445c}
+button:disabled{opacity:.65;cursor:wait}
+.secondary{background:#35445c}
 input{width:100%;padding:12px;border-radius:9px;border:1px solid #40516c;background:#0b1422;color:white;font-size:16px;margin:7px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #30415d;vertical-align:top}th{color:#ffd36a}
-.note{border-left:3px solid #e6b64b;padding:9px 11px;background:#211e19;border-radius:6px;color:#f4dba0;font-size:13px;line-height:1.5}a{color:#8fc9ff}
-
-.trendbar{display:grid;grid-template-columns:88px 1fr 58px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.track{height:13px;background:#26364d;border-radius:8px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3987e8,#53d2c2);border-radius:8px}.trendmetric{background:#0c1728;border:1px solid #30415d;border-radius:10px;padding:10px;flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #30415d;vertical-align:top}
+th{color:#ffd36a}
+.note{border-left:3px solid #e6b64b;padding:9px 11px;background:#211e19;border-radius:6px;color:#f4dba0;font-size:13px;line-height:1.5}
+a{color:#8fc9ff}
+.trendbar{display:grid;grid-template-columns:88px 1fr 58px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+.track{height:13px;background:#26364d;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#3987e8,#53d2c2);border-radius:8px}
+.trendmetric{background:#0c1728;border:1px solid #30415d;border-radius:10px;padding:10px;flex:1;min-width:100px}
 </style>
 </head>
 <body>
-<header><h1>🚀 SUPER AVIATOR AI</h1><div class="sub">AVIATOR STATISTICS • DATA DASHBOARD</div></header>
+
+<header>
+<h1>🚀 SUPER AVIATOR AI</h1>
+<div class="sub">AVIATOR STATISTICS • DATA DASHBOARD</div>
+</header>
+
+<!-- TOP NEXT ROUND ANALYSIS -->
+<section class="card" style="border:2px solid #e93654">
+<h2>🚀 NEXT ROUND ANALYSIS</h2>
+<p class="sub">आपके notebook में सेव पुराने rounds का trend। यह अगले multiplier की पक्की भविष्यवाणी नहीं है।</p>
+<div class="row">
+<div class="stat">
+<div class="sub">LAST 10 SAVED</div>
+<div class="big" id="topLast10">0</div>
+</div>
+<div class="stat">
+<div class="sub">LAST 50 SAVED</div>
+<div class="big" id="topLast50">0</div>
+</div>
+</div>
+<div class="row" style="margin-top:9px">
+<div class="trendmetric">
+<div class="sub">LOW (1x–2x)</div>
+<div class="big" id="topLow">—</div>
+</div>
+<div class="trendmetric">
+<div class="sub">MEDIUM (2x–10x)</div>
+<div class="big" id="topMedium">—</div>
+</div>
+<div class="trendmetric">
+<div class="sub">HIGH (10x+)</div>
+<div class="big" id="topHigh">—</div>
+</div>
+</div>
+<p class="sub" id="topTrendStatus">अभी notebook में कोई personal round सेव नहीं है।</p>
+<div class="note">महत्वपूर्ण: Crash-game का अगला multiplier भरोसे से नहीं जाना जा सकता। ये केवल पुराने सेव किए परिणामों का हिसाब हैं, betting signal या पक्की prediction नहीं।</div>
+</section>
 
 <section class="card">
 <h2>🌐 FREE PUBLIC DATASET</h2>
-<div class="row"><div class="stat"><div class="sub">DATA SOURCE TYPE</div><div class="big yellow" id="sourceType">Loading…</div></div><div class="stat"><div class="sub">PROVIDER LABEL</div><div class="big" id="provider">—</div></div></div>
-<p class="sub" id="status">Dataset से संपर्क हो रहा है…</p><p class="sub" id="autoStatus">Auto-check: हर 30 मिनट • Dataset source लगभग रोज़ अपडेट होता है।</p>
+<div class="row">
+<div class="stat">
+<div class="sub">DATA SOURCE TYPE</div>
+<div class="big yellow" id="sourceType">Loading…</div>
+</div>
+<div class="stat">
+<div class="sub">PROVIDER LABEL</div>
+<div class="big" id="provider">—</div>
+</div>
+</div>
+<p class="sub" id="status">Dataset से संपर्क हो रहा है…</p>
+<p class="sub" id="autoStatus">Auto-check: हर 30 मिनट।</p>
 <div class="note">यह public dataset simulated/model-based और aggregated statistics देता है। यह 777CCD या SPRIBE का live feed नहीं है। इसमें हर individual round की multiplier history प्रकाशित नहीं होती।</div>
 <button onclick="loadDataset()">↻ REFRESH DATASET</button>
 </section>
 
-<section class="card"><h2>📊 DATASET WINDOWS</h2><div id="windows" class="sub">लोड हो रहा है…</div></section>
-<section class="card"><h2>🏆 AGGREGATED RECORDS</h2><div id="records" class="sub">लोड हो रहा है…</div></section>
+<section class="card">
+<h2>📊 DATASET WINDOWS</h2>
+<div id="windows" class="sub">लोड हो रहा है…</div>
+</section>
+
+<section class="card">
+<h2>🏆 AGGREGATED RECORDS</h2>
+<div id="records" class="sub">लोड हो रहा है…</div>
+</section>
 
 <section class="card">
 <h2>🔎 DATA QUALITY CHECK</h2>
-<p class="sub">यह जाँच बताती है कि API से मिले aggregate records में कौन-से फ़ील्ड मौजूद या अनुपलब्ध हैं। यह live round verification नहीं है।</p>
+<p class="sub">API के aggregate records में कौन-से फ़ील्ड उपलब्ध हैं। यह live round verification नहीं है।</p>
 <div id="dataQuality" class="sub">डेटा आने पर जाँच होगी…</div>
 </section>
 
 <section class="card">
 <h2>📉 DATA TREND & DATE COMPARISON</h2>
-<p class="sub">यह chart API के aggregate records में उपलब्ध rounds की तुलना दिखाता है। यह individual game rounds या अगले multiplier की prediction नहीं है।</p>
+<p class="sub">API के aggregate records में उपलब्ध rounds की तुलना।</p>
 <div id="datasetTrend" class="sub">डेटा आने पर chart बनेगा…</div>
 </section>
 
 <section class="card">
 <h2>🕘 AUTO DATA CHECK HISTORY</h2>
-<p class="sub">हर सफल API जाँच का समय सेव होगा। Dataset बदला हो तो बदलाव और वही हो तो “कोई बदलाव नहीं” दिखेगा। यह individual game rounds की history नहीं है।</p>
+<p class="sub">हर सफल API जाँच का समय सेव होगा। यह individual game rounds की history नहीं है।</p>
 <div id="changeHistory" class="sub">अभी कोई सफल जाँच सेव नहीं हुई है।</div>
 <button class="secondary" id="historyRefreshButton" onclick="refreshChangeHistory()">↻ CHECK DATA & SAVE TIME</button>
 </section>
 
-<section class="card"><h2>📈 TARGET STATISTICS</h2><div class="note">API individual rounds नहीं देती। इसलिए 2x/5x/10x/15x के exact round hit counts निकालना संभव नहीं है। 10x+ की aggregate दर उपलब्ध हो सकती है। कोई भी आँकड़ा अगले राउंड की भविष्यवाणी नहीं करता।</div><div id="targetInfo" class="sub" style="margin-top:10px">डेटा आने पर यहाँ aggregate जानकारी दिखेगी।</div></section>
+<section class="card">
+<h2>📈 TARGET STATISTICS</h2>
+<div class="note">API individual rounds नहीं देती। इसलिए 2x/5x/10x/15x के exact round hit counts निकालना संभव नहीं है। कोई भी आँकड़ा अगले राउंड की भविष्यवाणी नहीं करता।</div>
+<div id="targetInfo" class="sub" style="margin-top:10px">डेटा आने पर जानकारी दिखेगी।</div>
+</section>
 
 <section class="card">
-<h2>🧠 AI TREND ANALYSIS</h2><p class="sub">यह analysis आपके notebook में सेव किए गए rounds का गणितीय सारांश है। यह वास्तविक AI prediction या casino का live feed नहीं है।</p><div id="analysis" class="sub">Analysis के लिए अपने rounds सेव करें।</div>
-<div class="note" style="margin-top:12px"><b>NEXT ROUND ESTIMATE:</b> अगला multiplier भरोसे से अनुमानित नहीं किया जा सकता। Crash-game के rounds स्वतंत्र/यादृच्छिक हो सकते हैं; पिछला परिणाम अगले परिणाम की गारंटी नहीं देता। इसीलिए ऐप कोई नकली नंबर या betting signal नहीं दिखाएगा।</div>
+<h2>🧠 AI TREND ANALYSIS</h2>
+<p class="sub">यह आपके notebook में सेव किए गए rounds का गणितीय सारांश है। यह वास्तविक AI prediction या casino का live feed नहीं है।</p>
+<div id="analysis" class="sub">Analysis के लिए अपने rounds सेव करें।</div>
+<div class="note" style="margin-top:12px">अगला multiplier भरोसे से अनुमानित नहीं किया जा सकता। पिछले परिणाम अगले परिणाम की गारंटी नहीं देते।</div>
 <button class="secondary" onclick="renderAnalysis()">↻ UPDATE TREND ANALYSIS</button>
 </section>
 
 <section class="card">
-<h2>✍️ MY ROUND NOTEBOOK</h2><p class="sub">यहाँ अपने देखे हुए rounds सेव कर सकते हैं। ये manually दर्ज रिकॉर्ड हैं, automatic live data नहीं।</p>
-<input id="roundId" placeholder="Round ID (optional)" inputmode="numeric"><input id="multiplier" type="number" min="1" max="100000" step="0.01" placeholder="Multiplier जैसे 2.28">
-<button onclick="addRound()">SAVE MY ROUND</button><p class="sub" id="entryStatus"></p><div id="myHistory" class="sub">अभी कोई personal round सेव नहीं है।</div>
-<button class="secondary" onclick="downloadBackup()">⬇ DOWNLOAD BACKUP</button><button class="secondary" onclick="clearHistory()">CLEAR MY NOTEBOOK</button>
+<h2>✍️ MY ROUND NOTEBOOK</h2>
+<p class="sub">अपने देखे हुए rounds यहाँ सेव करें। ये manually दर्ज रिकॉर्ड हैं, automatic live data नहीं।</p>
+<input id="roundId" placeholder="Round ID (optional)" inputmode="numeric">
+<input id="multiplier" type="number" min="1" max="100000" step="0.01" placeholder="Multiplier जैसे 2.28">
+<button onclick="addRound()">SAVE MY ROUND</button>
+<p class="sub" id="entryStatus"></p>
+<div id="myHistory" class="sub">अभी कोई personal round सेव नहीं है।</div>
+<button class="secondary" onclick="downloadBackup()">⬇ DOWNLOAD BACKUP</button>
+<button class="secondary" onclick="clearHistory()">CLEAR MY NOTEBOOK</button>
 </section>
 
 <section class="card">
-<h2>ℹ️ SOURCE & UPDATE</h2><p class="sub">Source: Aviator statistics, aviatorstats.com • CC BY 4.0</p><p class="sub">Dataset source लगभग रोज़ अपडेट होता है। ऐप खुलने पर डेटा लोड होगा और हर 30 मिनट में दोबारा चेक होगा। इससे हर 30 मिनट में नया डेटा आने की गारंटी नहीं है।</p>
-<p class="sub"><a href="https://aviatorstats.com/aviator/dataset" target="_blank" rel="noopener">Dataset documentation</a> · <a href="https://aviatorstats.com/api/v1/game.json" target="_blank" rel="noopener">JSON API</a></p><div class="note">इस dashboard का उपयोग केवल statistics समझने के लिए करें। पैसे लगाकर खेलने का निर्णय इससे न लें।</div>
+<h2>ℹ️ SOURCE & UPDATE</h2>
+<p class="sub">Source: Aviator statistics, aviatorstats.com • CC BY 4.0</p>
+<p class="sub">ऐप खुलने पर डेटा लोड होगा और हर 30 मिनट में दोबारा चेक होगा। इससे हर 30 मिनट में नया डेटा आने की गारंटी नहीं है।</p>
+<p class="sub">
+<a href="https://aviatorstats.com/aviator/dataset" target="_blank" rel="noopener">Dataset documentation</a>
+·
+<a href="https://aviatorstats.com/api/v1/game.json" target="_blank" rel="noopener">JSON API</a>
+</p>
+<div class="note">इस dashboard का उपयोग केवल statistics समझने के लिए करें। पैसे लगाकर खेलने का निर्णय इससे न लें।</div>
 </section>
 
 <script>
 const API='https://aviatorstats.com/api/v1/game.json';
 const STORE='superAviatorNotebookV2';
 const CHANGE_STORE='superAviatorDatasetChangesV1';
+
 let notebook=[];
-try{const x=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(x))notebook=x;}catch(e){notebook=[];}
+try{
+ const x=JSON.parse(localStorage.getItem(STORE)||'[]');
+ if(Array.isArray(x))notebook=x;
+}catch(e){notebook=[];}
+
 let changeHistory=[];
-try{const h=JSON.parse(localStorage.getItem(CHANGE_STORE)||'[]');if(Array.isArray(h))changeHistory=h;}catch(e){changeHistory=[];}
+try{
+ const h=JSON.parse(localStorage.getItem(CHANGE_STORE)||'[]');
+ if(Array.isArray(h))changeHistory=h;
+}catch(e){changeHistory=[];}
+
 let datasetLoading=false,lastDatasetCheck=0;
 
-function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function arrays(d){if(Array.isArray(d))return d;if(!d||typeof d!=='object')return [];for(const k of ['windows','records','daily','data','results'])if(Array.isArray(d[k]))return d[k];return [];}
-function getField(o,keys){for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];return '—';}
-function rowData(x){return {period:getField(x,['period','date','period_end','day','label','window']),rounds:getField(x,['total_rounds','rounds','round_count','count']),average:getField(x,['avg_multiplier','average_multiplier','average','avg']),maximum:getField(x,['max_multiplier','maximum_multiplier','maximum','max']),rate:getField(x,['big_round_rate_pct','rate_10x_plus_pct','ten_x_plus_rate_pct','big_rate_pct','bigRate'])};}
-function displayNumber(v,s){if(v==='—')return '—';const n=Number(v);return Number.isFinite(n)?String(v)+s:String(v);}
-function table(items){if(!items.length)return '<p class="sub">इस response में तालिका उपलब्ध नहीं है।</p>';return '<div style="overflow-x:auto"><table><thead><tr><th>Period / Date</th><th>Rounds</th><th>Average</th><th>Maximum</th><th>10x+ rate</th></tr></thead><tbody>'+items.slice(0,40).map(x=>{const v=rowData(x);return '<tr><td>'+safe(v.period)+'</td><td>'+safe(v.rounds)+'</td><td>'+safe(displayNumber(v.average,'x'))+'</td><td>'+safe(displayNumber(v.maximum,'x'))+'</td><td>'+safe(displayNumber(v.rate,'%'))+'</td></tr>';}).join('')+'</tbody></table></div>';}
+function safe(v){
+ return String(v??'—').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function arrays(d){
+ if(Array.isArray(d))return d;
+ if(!d||typeof d!=='object')return [];
+ for(const k of ['windows','records','daily','data','results']){
+  if(Array.isArray(d[k]))return d[k];
+ }
+ return [];
+}
+
+function getField(o,keys){
+ for(const k of keys){
+  if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!=='')return o[k];
+ }
+ return '—';
+}
+
+function rowData(x){
+ return {
+  period:getField(x,['period','date','period_end','day','label','window']),
+  rounds:getField(x,['total_rounds','rounds','round_count','count']),
+  average:getField(x,['avg_multiplier','average_multiplier','average','avg']),
+  maximum:getField(x,['max_multiplier','maximum_multiplier','maximum','max']),
+  rate:getField(x,['big_round_rate_pct','rate_10x_plus_pct','ten_x_plus_rate_pct','big_rate_pct','bigRate'])
+ };
+}
+
+function displayNumber(v,s){
+ if(v==='—')return '—';
+ const n=Number(v);
+ return Number.isFinite(n)?String(v)+s:String(v);
+}
+
+function table(items){
+ if(!items.length)return '<p class="sub">इस response में तालिका उपलब्ध नहीं है।</p>';
+ return '<div style="overflow-x:auto"><table><thead><tr><th>Period / Date</th><th>Rounds</th><th>Average</th><th>Maximum</th><th>10x+ rate</th></tr></thead><tbody>'+
+ items.slice(0,40).map(x=>{
+  const v=rowData(x);
+  return '<tr><td>'+safe(v.period)+'</td><td>'+safe(v.rounds)+'</td><td>'+safe(displayNumber(v.average,'x'))+'</td><td>'+safe(displayNumber(v.maximum,'x'))+'</td><td>'+safe(displayNumber(v.rate,'%'))+'</td></tr>';
+ }).join('')+'</tbody></table></div>';
+}
 
 function renderDataQuality(items,meta,game){
- const el=document.getElementById('dataQuality');if(!el)return;
- if(!Array.isArray(items)||!items.length){el.innerHTML='<p>जाँच के लिए कोई aggregate row उपलब्ध नहीं है।</p>';return;}
+ const el=document.getElementById('dataQuality');
+ if(!el)return;
+ if(!Array.isArray(items)||!items.length){
+  el.innerHTML='<p>जाँच के लिए कोई aggregate row उपलब्ध नहीं है।</p>';
+  return;
+ }
  const fields=[['Period / Date','period'],['Rounds','rounds'],['Average multiplier','average'],['Maximum multiplier','maximum'],['10x+ rate','rate']];
  const values=items.map(rowData);
- const present=k=>values.filter(v=>v[k]!==undefined&&v[k]!==null&&v[k]!=='—'&&String(v[k]).trim()!=='').length;
- const missing=fields.map(([label,key])=>({label,key,count:items.length-present(key)}));
- const numericKeys=['rounds','average','maximum','rate'];
+ const present=k=>values.filter(v=>v[k]!=='—'&&String(v[k]).trim()!=='').length;
  const invalid={};
- numericKeys.forEach(k=>{invalid[k]=values.filter(v=>v[k]!=='—'&&(!Number.isFinite(Number(v[k]))||Number(v[k])<0)).length;});
+ ['rounds','average','maximum','rate'].forEach(k=>{
+  invalid[k]=values.filter(v=>v[k]!=='—'&&(!Number.isFinite(Number(v[k]))||Number(v[k])<0)).length;
+ });
  const periods=values.map(v=>String(v.period)).filter(x=>x!=='—');
  const duplicatePeriods=periods.length-new Set(periods).size;
- const missingTotal=missing.reduce((s,x)=>s+x.count,0);
+ const missingTotal=fields.reduce((s,[label,key])=>s+items.length-present(key),0);
  const anyInvalid=Object.values(invalid).some(n=>n>0);
  const status=missingTotal===0&&!anyInvalid&&duplicatePeriods===0?'सभी जाँचे गए फ़ील्ड उपलब्ध':'कुछ फ़ील्ड अनुपलब्ध / जाँच योग्य';
+
  el.innerHTML='<div class="row"><div class="stat"><div class="sub">DATA ROWS</div><div class="big">'+items.length+'</div></div><div class="stat"><div class="sub">DUPLICATE PERIODS</div><div class="big">'+duplicatePeriods+'</div></div><div class="stat"><div class="sub">QUALITY STATUS</div><div class="big" style="font-size:16px">'+status+'</div></div></div>'+
  '<p class="sub">Source: '+safe(meta.source||'Unknown')+' • Provider: '+safe(game.provider||'Unknown')+'</p>'+
  '<div style="overflow-x:auto"><table><thead><tr><th>फ़ील्ड</th><th>उपलब्ध rows</th><th>Missing rows</th></tr></thead><tbody>'+
  fields.map(([label,key])=>'<tr><td>'+label+'</td><td>'+present(key)+'</td><td>'+(items.length-present(key))+'</td></tr>').join('')+
  '</tbody></table></div>'+
- '<p class="sub">Numeric check — Rounds: '+invalid.rounds+' invalid • Average: '+invalid.average+' invalid • Maximum: '+invalid.maximum+' invalid • 10x+ rate: '+invalid.rate+' invalid.</p>'+
- '<p class="sub">नोट: “Missing” का अर्थ API response में उस फ़ील्ड का मान नहीं मिला। यह अपने-आप में API या गेम के गलत होने का प्रमाण नहीं है।</p>';
+ '<p class="sub">Invalid values — Rounds: '+invalid.rounds+' • Average: '+invalid.average+' • Maximum: '+invalid.maximum+' • 10x+ rate: '+invalid.rate+'.</p>';
 }
 
 function renderDatasetTrend(items){
- const el=document.getElementById('datasetTrend');if(!el)return;
- const rows=(items||[]).map(x=>{const v=rowData(x);return {period:String(v.period),rounds:Number(v.rounds),maximum:Number(v.maximum),date:Date.parse(v.period)};})
-  .filter(x=>Number.isFinite(x.rounds)&&x.rounds>=0)
-  .sort((a,b)=>(Number.isFinite(a.date)?a.date:0)-(Number.isFinite(b.date)?b.date:0));
- if(!rows.length){el.textContent='इस dataset में chart बनाने के लिए numeric Rounds उपलब्ध नहीं हैं।';return;}
- const recent=rows.slice(-10),maxRounds=Math.max(1,...recent.map(x=>x.rounds));
- const chart=recent.map(x=>'<div class="trendbar"><span>'+safe(x.period)+'</span><div class="track"><div class="fill" style="width:'+Math.max(1,(x.rounds/maxRounds)*100)+'%"></div></div><b>'+x.rounds.toLocaleString()+'</b></div>').join('');
+ const el=document.getElementById('datasetTrend');
+ if(!el)return;
+ const rows=(items||[]).map(x=>{
+  const v=rowData(x);
+  return {period:String(v.period),rounds:Number(v.rounds),maximum:Number(v.maximum),date:Date.parse(v.period)};
+ }).filter(x=>Number.isFinite(x.rounds)&&x.rounds>=0)
+ .sort((a,b)=>(Number.isFinite(a.date)?a.date:0)-(Number.isFinite(b.date)?b.date:0));
+
+ if(!rows.length){
+  el.textContent='इस dataset में chart बनाने के लिए numeric Rounds उपलब्ध नहीं हैं।';
+  return;
+ }
+
+ const recent=rows.slice(-10);
+ const maxRounds=Math.max(1,...recent.map(x=>x.rounds));
+ const chart=recent.map(x=>
+  '<div class="trendbar"><span>'+safe(x.period)+'</span><div class="track"><div class="fill" style="width:'+Math.max(1,(x.rounds/maxRounds)*100)+'%"></div></div><b>'+x.rounds.toLocaleString()+'</b></div>'
+ ).join('');
+
  let compare='<p class="sub">तुलना के लिए कम-से-कम दो तारीखों का डेटा चाहिए।</p>';
  if(rows.length>=2){
-  const prev=rows[rows.length-2],latest=rows[rows.length-1],diff=latest.rounds-prev.rounds;
+  const prev=rows[rows.length-2],latest=rows[rows.length-1];
+  const diff=latest.rounds-prev.rounds;
   const pct=prev.rounds?((diff/prev.rounds)*100).toFixed(1)+'%':'गणना उपलब्ध नहीं';
-  const maxText=Number.isFinite(latest.maximum)&&Number.isFinite(prev.maximum)?latest.maximum.toLocaleString()+'x बनाम '+prev.maximum.toLocaleString()+'x':'उपलब्ध नहीं';
-  compare='<div class="row"><div class="trendmetric"><div class="sub">LATEST PERIOD</div><b>'+safe(latest.period)+'</b><div class="big">'+latest.rounds.toLocaleString()+'</div><div class="sub">Rounds</div></div><div class="trendmetric"><div class="sub">PREVIOUS PERIOD</div><b>'+safe(prev.period)+'</b><div class="big">'+prev.rounds.toLocaleString()+'</div><div class="sub">Rounds</div></div></div><p class="sub">Rounds में बदलाव: <b>'+ (diff>0?'+':'')+diff.toLocaleString()+'</b> ('+pct+'). Maximum comparison: '+maxText+'.</p>';
+  compare='<p class="sub">Rounds में बदलाव: <b>'+(diff>0?'+':'')+diff.toLocaleString()+'</b> ('+pct+').</p>';
  }
- el.innerHTML='<p class="sub">आखिरी '+recent.length+' उपलब्ध date records — Rounds</p>'+chart+compare+'<p class="sub">नोट: यह केवल dataset में प्रकाशित aggregate counts की तुलना है। अधिक rounds का अर्थ multiplier बढ़ना या अगला round बड़ा होना नहीं है।</p>';
+ el.innerHTML='<p class="sub">आखिरी '+recent.length+' उपलब्ध date records — Rounds</p>'+chart+compare+
+ '<p class="sub">यह aggregate counts की तुलना है, अगले multiplier की prediction नहीं।</p>';
 }
 
 function renderChangeHistory(){
- const el=document.getElementById('changeHistory');if(!el)return;
- if(!changeHistory.length){el.textContent='अभी कोई सफल जाँच सेव नहीं हुई है।';return;}
+ const el=document.getElementById('changeHistory');
+ if(!el)return;
+ if(!changeHistory.length){
+  el.textContent='अभी कोई सफल जाँच सेव नहीं हुई है।';
+  return;
+ }
  el.innerHTML='<p class="sub">सेव की गई सफल जाँचें: '+changeHistory.length+' (अधिकतम 20)</p>'+
- changeHistory.map((h,i)=>'<div style="padding:10px 0;border-bottom:1px solid #30415d"><b>'+
- (i===0?'सबसे नई जाँच':'पुरानी जाँच')+' — '+
- (h.changed===true?'डेटा बदला':h.changed===false?'कोई बदलाव नहीं':'पुराना रिकॉर्ड')+
- '</b><p class="sub">'+safe(new Date(h.time).toLocaleString())+' • '+safe(h.source)+' • '+safe(h.provider)+' • '+safe(h.count)+' aggregate rows</p>'+
- (h.summary||[]).map(x=>'<p class="sub">'+safe(x.period)+' | Rounds: '+safe(x.rounds)+' | Avg: '+safe(displayNumber(x.average,'x'))+' | Max: '+safe(displayNumber(x.maximum,'x'))+' | 10x+: '+safe(displayNumber(x.rate,'%'))+'</p>').join('')+'</div>').join('');
+ changeHistory.map((h,i)=>
+  '<div style="padding:10px 0;border-bottom:1px solid #30415d"><b>'+
+  (i===0?'सबसे नई जाँच':'पुरानी जाँच')+' — '+
+  (h.changed===true?'डेटा बदला':h.changed===false?'कोई बदलाव नहीं':'पुराना रिकॉर्ड')+
+  '</b><p class="sub">'+safe(new Date(h.time).toLocaleString())+' • '+safe(h.source)+' • '+safe(h.provider)+' • '+safe(h.count)+' aggregate rows</p></div>'
+ ).join('');
 }
+
 function saveDatasetSnapshot(items,meta,game){
- const signature=JSON.stringify({items:items,source:meta.source||'',provider:game.provider||''});
+ const signature=JSON.stringify({items,source:meta.source||'',provider:game.provider||''});
  const changed=!changeHistory.length||changeHistory[0].signature!==signature;
- changeHistory.unshift({signature,time:new Date().toISOString(),changed,source:meta.source||'Unknown',provider:game.provider||'Aviator',count:items.length,summary:items.slice(0,5).map(x=>{const v=rowData(x);return {period:v.period,rounds:v.rounds,average:v.average,maximum:v.maximum,rate:v.rate};})});
+ changeHistory.unshift({
+  signature,time:new Date().toISOString(),changed,
+  source:meta.source||'Unknown',
+  provider:game.provider||'Aviator',
+  count:items.length
+ });
  changeHistory=changeHistory.slice(0,20);
- try{localStorage.setItem(CHANGE_STORE,JSON.stringify(changeHistory));}catch(e){document.getElementById('status').textContent+=' • History storage error: '+e.message;}
+ try{localStorage.setItem(CHANGE_STORE,JSON.stringify(changeHistory));}catch(e){}
  renderChangeHistory();
 }
+
 async function refreshChangeHistory(){
  const b=document.getElementById('historyRefreshButton');
  if(b){b.disabled=true;b.textContent='↻ CHECKING DATA…';}
  try{await loadDataset();}
- finally{if(b){b.disabled=false;b.textContent='↻ CHECK DATA & SAVE TIME';}}
+ finally{
+  if(b){b.disabled=false;b.textContent='↻ CHECK DATA & SAVE TIME';}
+ }
 }
+
 async function loadDataset(){
- if(datasetLoading)return;datasetLoading=true;
- const s=document.getElementById('status'),aStatus=document.getElementById('autoStatus');
+ if(datasetLoading)return;
+ datasetLoading=true;
+ const s=document.getElementById('status');
+ const aStatus=document.getElementById('autoStatus');
  s.textContent='API से डेटा लाया जा रहा है…';
+
  try{
-  const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
-  const d=await r.json(),m=d.meta||{},g=d.game||{},fetched=new Date();lastDatasetCheck=Date.now();
+  const r=await fetch(API,{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json(),m=d.meta||{},g=d.game||{};
+  const fetched=new Date();
+  lastDatasetCheck=Date.now();
+
   document.getElementById('sourceType').textContent=m.source||'Unknown';
   document.getElementById('provider').textContent=g.provider||'Aviator';
   s.textContent='आखिरी सफल जाँच: '+fetched.toLocaleString()+' • '+(m.disclaimer||'Aggregated data');
-  aStatus.textContent='Auto-check चालू: हर 30 मिनट • अगली जाँच लगभग '+new Date(lastDatasetCheck+1800000).toLocaleTimeString()+' • Dataset स्वयं लगभग रोज़ अपडेट होता है।';
-  const items=arrays(d);renderDataQuality(items,m,g);renderDatasetTrend(items);saveDatasetSnapshot(items,m,g);
-  document.getElementById('windows').innerHTML=table(items);document.getElementById('records').innerHTML=table(items);
+  aStatus.textContent='Auto-check चालू: हर 30 मिनट • अगली जाँच लगभग '+new Date(lastDatasetCheck+1800000).toLocaleTimeString();
+
+  const items=arrays(d);
+  renderDataQuality(items,m,g);
+  renderDatasetTrend(items);
+  saveDatasetSnapshot(items,m,g);
+  document.getElementById('windows').innerHTML=table(items);
+  document.getElementById('records').innerHTML=table(items);
+
   const item=items.find(x=>rowData(x).rate!=='—');
-  if(item){const v=rowData(item);document.getElementById('targetInfo').textContent='10x+ aggregate rate: '+displayNumber(v.rate,'%')+' • Average: '+displayNumber(v.average,'x')+' • Maximum: '+displayNumber(v.maximum,'x')+' • Period: '+v.period;}
-  else document.getElementById('targetInfo').textContent='इस dataset में 10x+ rate या average/max के ये फ़ील्ड उपलब्ध नहीं हैं। Individual 2x/5x/10x/15x counts भी उपलब्ध नहीं हैं।';
+  if(item){
+   const v=rowData(item);
+   document.getElementById('targetInfo').textContent='10x+ aggregate rate: '+displayNumber(v.rate,'%')+' • Average: '+displayNumber(v.average,'x')+' • Maximum: '+displayNumber(v.maximum,'x')+' • Period: '+v.period;
+  }else{
+   document.getElementById('targetInfo').textContent='इस dataset में 10x+ rate या average/max के ये फ़ील्ड उपलब्ध नहीं हैं। Individual 2x/5x/10x/15x counts भी उपलब्ध नहीं हैं।';
+  }
  }catch(e){
   s.textContent='Dataset load नहीं हुआ: '+e.message+'. Internet जाँचें और Refresh दबाएँ।';
   aStatus.textContent='Auto-check चालू है: अगली कोशिश 30 मिनट में होगी।';
   document.getElementById('sourceType').textContent='Offline';
-  document.getElementById('windows').textContent='डेटा उपलब्ध नहीं।';document.getElementById('records').textContent='डेटा उपलब्ध नहीं।';
-  document.getElementById('dataQuality').textContent='API जाँच असफल रही; अभी quality report नहीं बन सकी।';document.getElementById('datasetTrend').textContent='API जाँच असफल रही; chart उपलब्ध नहीं है।';
- }finally{datasetLoading=false;}
+  document.getElementById('windows').textContent='डेटा उपलब्ध नहीं।';
+  document.getElementById('records').textContent='डेटा उपलब्ध नहीं।';
+  document.getElementById('dataQuality').textContent='API जाँच असफल रही।';
+  document.getElementById('datasetTrend').textContent='API जाँच असफल रही।';
+ }finally{
+  datasetLoading=false;
+ }
 }
+
+function renderTopAnalysis(){
+ const set=(id,value)=>{
+  const el=document.getElementById(id);
+  if(el)el.textContent=value;
+ };
+ const vals=notebook.map(x=>Number(x.value)).filter(x=>Number.isFinite(x)&&x>=1);
+ const last50=vals.slice(0,50);
+
+ set('topLast10',Math.min(vals.length,10));
+ set('topLast50',last50.length);
+
+ if(!last50.length){
+  set('topLow','—');
+  set('topMedium','—');
+  set('topHigh','—');
+  set('topTrendStatus','अभी notebook में कोई personal round सेव नहीं है। नीचे MY ROUND NOTEBOOK में अपने देखे हुए परिणाम सेव करने पर यहाँ trend दिखेगा।');
+  return;
+ }
+
+ const pct=n=>(100*n/last50.length).toFixed(1)+'%';
+ set('topLow',pct(last50.filter(x=>x<2).length));
+ set('topMedium',pct(last50.filter(x=>x>=2&&x<10).length));
+ set('topHigh',pct(last50.filter(x=>x>=10).length));
+ set('topTrendStatus','आधार: आपके '+last50.length+' सबसे नए manually saved rounds • अपडेट: '+new Date().toLocaleTimeString());
+}
+
 function addRound(){
- const id=document.getElementById('roundId').value.trim(),v=Number(document.getElementById('multiplier').value);
- if(!Number.isFinite(v)||v<1||v>100000){document.getElementById('entryStatus').textContent='सही multiplier डालें (1 या अधिक)।';return;}
- if(id&&notebook.some(x=>x.id===id)){document.getElementById('entryStatus').textContent='यह Round ID पहले से सेव है।';return;}
- notebook.unshift({id:id||'Manual-'+Date.now(),value:v,time:new Date().toISOString()});notebook=notebook.slice(0,500);
- localStorage.setItem(STORE,JSON.stringify(notebook));document.getElementById('roundId').value='';document.getElementById('multiplier').value='';
- document.getElementById('entryStatus').textContent='Personal record सेव हो गया।';renderNotebook();renderAnalysis();
+ const id=document.getElementById('roundId').value.trim();
+ const v=Number(document.getElementById('multiplier').value);
+
+ if(!Number.isFinite(v)||v<1||v>100000){
+  document.getElementById('entryStatus').textContent='सही multiplier डालें (1 या अधिक)।';
+  return;
+ }
+ if(id&&notebook.some(x=>x.id===id)){
+  document.getElementById('entryStatus').textContent='यह Round ID पहले से सेव है।';
+  return;
+ }
+
+ notebook.unshift({id:id||'Manual-'+Date.now(),value:v,time:new Date().toISOString()});
+ notebook=notebook.slice(0,500);
+ localStorage.setItem(STORE,JSON.stringify(notebook));
+ document.getElementById('roundId').value='';
+ document.getElementById('multiplier').value='';
+ document.getElementById('entryStatus').textContent='Personal record सेव हो गया।';
+ renderNotebook();
+ renderAnalysis();
+ renderTopAnalysis();
 }
+
 function renderNotebook(){
- const h=document.getElementById('myHistory');if(!notebook.length){h.textContent='अभी कोई personal round सेव नहीं है।';return;}
+ const h=document.getElementById('myHistory');
+ if(!notebook.length){
+  h.textContent='अभी कोई personal round सेव नहीं है।';
+  return;
+ }
  h.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Round ID</th><th>Multiplier</th><th>Time</th></tr></thead><tbody>'+
- notebook.slice(0,100).map(x=>'<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+safe(new Date(x.time).toLocaleString())+'</td></tr>').join('')+
- '</tbody></table></div><p class="sub">कुल personal records: '+notebook.length+'</p>';
+ notebook.slice(0,100).map(x=>
+  '<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+safe(new Date(x.time).toLocaleString())+'</td></tr>'
+ ).join('')+'</tbody></table></div><p class="sub">कुल personal records: '+notebook.length+'</p>';
 }
+
 function renderAnalysis(){
- const el=document.getElementById('analysis'),v=notebook.map(x=>Number(x.value)).filter(x=>Number.isFinite(x)&&x>=1);
- if(!v.length){el.textContent='Analysis के लिए अपने rounds notebook में सेव करें।';return;}
- const sorted=[...v].sort((a,b)=>a-b),mean=v.reduce((a,b)=>a+b,0)/v.length;
+ const el=document.getElementById('analysis');
+ const v=notebook.map(x=>Number(x.value)).filter(x=>Number.isFinite(x)&&x>=1);
+ if(!v.length){
+  el.textContent='Analysis के लिए अपने rounds notebook में सेव करें।';
+  return;
+ }
+ const sorted=[...v].sort((a,b)=>a-b);
+ const mean=v.reduce((a,b)=>a+b,0)/v.length;
  const median=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
- const count=(lo,hi)=>v.filter(x=>x>=lo&&x<hi).length,pct=n=>(100*n/v.length).toFixed(1)+'%';
- const last=v.slice(0,10),prev=v.slice(10,20),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+ const count=(lo,hi)=>v.filter(x=>x>=lo&&x<hi).length;
+ const pct=n=>(100*n/v.length).toFixed(1)+'%';
+ const last=v.slice(0,10),prev=v.slice(10,20);
+ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
  let trend='कम records होने से तुलना उपलब्ध नहीं';
- if(last.length>=5&&prev.length>=5){const a=avg(last),b=avg(prev);trend=a>b?'हाल के 10 का औसत पिछले 10 से अधिक है':a<b?'हाल के 10 का औसत पिछले 10 से कम है':'दोनों समूहों का औसत बराबर है';}
+ if(last.length>=5&&prev.length>=5){
+  const a=avg(last),b=avg(prev);
+  trend=a>b?'हाल के 10 का औसत पिछले 10 से अधिक है':a<b?'हाल के 10 का औसत पिछले 10 से कम है':'दोनों समूहों का औसत बराबर है';
+ }
  el.innerHTML='<div class="row"><div class="stat"><div class="sub">SAVED ROUNDS</div><div class="big">'+v.length+'</div></div><div class="stat"><div class="sub">AVERAGE</div><div class="big">'+mean.toFixed(2)+'x</div></div><div class="stat"><div class="sub">MEDIAN</div><div class="big">'+median.toFixed(2)+'x</div></div></div>'+
  '<div style="overflow-x:auto"><table style="margin-top:12px"><thead><tr><th>Range</th><th>Count</th><th>Share</th></tr></thead><tbody>'+
  '<tr><td>1x से 2x से कम</td><td>'+count(1,2)+'</td><td>'+pct(count(1,2))+'</td></tr>'+
@@ -213,14 +455,39 @@ function renderAnalysis(){
  '<tr><td>10x या अधिक</td><td>'+count(10,Infinity)+'</td><td>'+pct(count(10,Infinity))+'</td></tr>'+
  '</tbody></table></div><p class="sub"><b>Recent trend:</b> '+trend+'. यह केवल पुराने दर्ज परिणामों का वर्णन है, अगला परिणाम नहीं बताता।</p>';
 }
+
 function downloadBackup(){
  const b=new Blob([JSON.stringify({exported_at:new Date().toISOString(),rounds:notebook},null,2)],{type:'application/json'});
- const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='super-aviator-ai-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+ const u=URL.createObjectURL(b);
+ const a=document.createElement('a');
+ a.href=u;
+ a.download='super-aviator-ai-backup.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-function clearHistory(){if(!confirm('सभी personal records मिटाएँ?'))return;notebook=[];localStorage.setItem(STORE,'[]');renderNotebook();renderAnalysis();}
-renderNotebook();renderAnalysis();renderChangeHistory();loadDataset();
-setInterval(()=>{if(document.visibilityState==='visible')loadDataset();},30*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastDatasetCheck>=30*60*1000)loadDataset();});
+
+function clearHistory(){
+ if(!confirm('सभी personal records मिटाएँ?'))return;
+ notebook=[];
+ localStorage.setItem(STORE,'[]');
+ renderNotebook();
+ renderAnalysis();
+ renderTopAnalysis();
+}
+
+renderNotebook();
+renderAnalysis();
+renderTopAnalysis();
+renderChangeHistory();
+loadDataset();
+
+setInterval(()=>{
+ if(document.visibilityState==='visible')loadDataset();
+},30*60*1000);
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&Date.now()-lastDatasetCheck>=30*60*1000)loadDataset();
+});
 </script>
 </body>
 </html>
