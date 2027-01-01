@@ -14,9 +14,8 @@ module.exports = async (req, res) => {
 
   try {
     const response = await fetch(
-      "https://api.gamedata365.com/v1/crash/live?game=aviator",
+      "https://api.gamedata365.com/v1/crash/live",
       {
-        method: "GET",
         headers: {
           "X-API-Key": apiKey,
           "Accept": "application/json"
@@ -25,25 +24,31 @@ module.exports = async (req, res) => {
       }
     );
 
-    const raw = await response.text();
-    let data;
-
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      return res.status(502).json({
-        error: "GameData365 ने JSON नहीं भेजा",
-        details: raw.slice(0, 200)
-      });
-    }
+    const data = await response.json();
 
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data.message || data.error || "Live API request failed"
+        error: data.message || data.error || "API request failed"
       });
     }
 
-    return res.status(200).json(data);
+    const games = Array.isArray(data.games) ? data.games : [];
+    const aviator = games.find(
+      game => game.game_id === "aviator"
+    );
+
+    if (!aviator) {
+      return res.status(404).json({
+        error: "Aviator data is not present in your API plan",
+        games_available: games.map(g => g.game_name)
+      });
+    }
+
+    return res.status(200).json({
+      status: "ok",
+      source: "GameData365",
+      game: aviator
+    });
 
   } catch (error) {
     return res.status(502).json({
@@ -52,4 +57,3 @@ module.exports = async (req, res) => {
     });
   }
 };
-
