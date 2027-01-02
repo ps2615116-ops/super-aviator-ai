@@ -61,6 +61,23 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <div class="note">“एक अनुमान” पिछले 50 rounds के 90th percentile से निकला ऐतिहासिक संदर्भ है। यह अगले round की prediction नहीं है; अगला multiplier इससे कम या ज्यादा कुछ भी हो सकता है। इसे betting signal न मानें।</div>
 </section>
 
+<section class="card" style="border:2px solid #4b9de8">
+<h2>🧾 PREDICTION ACCURACY — अनुमान का हिसाब</h2>
+<p class="sub">हर नए live round पर पिछले अनुमान को जाँचा जाएगा। अनुमानित 10th–90th percentile range के अंदर multiplier आया तो “सही”, बाहर आया तो “गलत” गिना जाएगा।</p>
+<div class="row">
+ <div class="stat"><div class="sub">कुल जाँचे गए</div><div class="big" id="checkedPredictions">0</div></div>
+ <div class="stat"><div class="sub">सही अनुमान</div><div class="big" id="correctPredictions" style="color:#42d99a">0</div></div>
+ <div class="stat"><div class="sub">गलत अनुमान</div><div class="big" id="wrongPredictions" style="color:#ff7187">0</div></div>
+</div>
+<div class="stat" style="margin-top:10px;text-align:center">
+ <div class="sub">ACCURACY RATE</div>
+ <div class="big yellow" id="accuracyRate" style="font-size:32px">—</div>
+ <div class="sub" id="accuracyDetail">कम से कम 10 live rounds सेव होने के बाद अनुमान जाँचना शुरू होगा।</div>
+</div>
+<div id="predictionHistory" class="sub" style="margin-top:12px">अभी कोई अनुमान जाँचा नहीं गया है।</div>
+<div class="note" style="margin-top:10px">यह accuracy केवल इस ऐप के तय किए गए ऐतिहासिक range-test की है। यह जीतने की संभावना, भविष्य की गारंटी या betting सलाह नहीं है।</div>
+</section>
+
 <section class="card">
 <h2>🌐 FREE PUBLIC DATASET</h2>
 <div class="row">
@@ -95,15 +112,27 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 const API='https://aviatorstats.com/api/v1/game.json';
 const STORE='superAviatorNotebookV2';
 const LIVE_STORE='superAviatorLiveRoundsV1';
-let notebook=[],liveRounds=[],liveLoading=false,datasetLoading=false;
+const PREDICTION_STORE='superAviatorPredictionChecksV1';
+const PENDING_STORE='superAviatorPendingPredictionV1';
+let notebook=[],liveRounds=[],predictionChecks=[],pendingPrediction=null,liveLoading=false,datasetLoading=false;
 try{const n=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(n))notebook=n;}catch(e){}
 try{const l=JSON.parse(localStorage.getItem(LIVE_STORE)||'[]');if(Array.isArray(l))liveRounds=l;}catch(e){}
+try{const p=JSON.parse(localStorage.getItem(PREDICTION_STORE)||'[]');if(Array.isArray(p))predictionChecks=p;}catch(e){}
+try{pendingPrediction=JSON.parse(localStorage.getItem(PENDING_STORE)||'null');}catch(e){pendingPrediction=null;}
 function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function saveLiveRound(latest,game){
  const id=String(latest.round_id||''),value=Number(latest.multiplier);
  if(!id||!Number.isFinite(value)||value<1)return;
  if(liveRounds.some(x=>String(x.id)===id))return;
+ if(pendingPrediction && String(pendingPrediction.forRoundId)!==id){
+  const hit=value>=Number(pendingPrediction.low) && value<=Number(pendingPrediction.high);
+  predictionChecks.unshift({id,value,low:Number(pendingPrediction.low),high:Number(pendingPrediction.high),hit,time:latest.timestamp||new Date().toISOString()});
+  predictionChecks=predictionChecks.slice(0,500);
+  try{localStorage.setItem(PREDICTION_STORE,JSON.stringify(predictionChecks));}catch(e){}
+  pendingPrediction=null;
+  try{localStorage.removeItem(PENDING_STORE);}catch(e){}
+ }
  liveRounds.unshift({id,value,time:latest.timestamp||new Date().toISOString(),provider:game.provider||'Spribe'});
  liveRounds=liveRounds.slice(0,500);
  try{localStorage.setItem(LIVE_STORE,JSON.stringify(liveRounds));}catch(e){}
@@ -151,13 +180,14 @@ function renderTopAnalysis(){
   document.getElementById('nextEstimate').textContent='डेटा का इंतज़ार…';
   document.getElementById('nextEstimateDetail').textContent='कम से कम 10 नए live rounds रिकॉर्ड होने दें।';
   document.getElementById('topTrendStatus').textContent='अभी Live API से कोई नया round रिकॉर्ड नहीं हुआ। CONNECTED रहने दें; नया round मिलने पर अपने आप जुड़ जाएगा।';
-  document.getElementById('liveHistoryTable').textContent='अभी कोई live round सेव नहीं हुआ है।';return;
+  document.getElementById('liveHistoryTable').textContent='अभी कोई live round सेव नहीं हुआ है।';renderPredictionAccuracy();return;
  }
  const pct=n=>(100*n/last50.length).toFixed(1)+'%';
  document.getElementById('topLow').textContent=pct(last50.filter(x=>x<2).length);
  document.getElementById('topMedium').textContent=pct(last50.filter(x=>x>=2&&x<10).length);
  document.getElementById('topHigh').textContent=pct(last50.filter(x=>x>=10).length);
  const med=median(last50),recentMed=median(last10),low=percentile(last50,.10),high=percentile(last50,.90);
+ if(last50.length>=10 && liveRounds[0]){pendingPrediction={forRoundId:String(liveRounds[0].id),low,high,createdAt:new Date().toISOString()};try{localStorage.setItem(PENDING_STORE,JSON.stringify(pendingPrediction));}catch(e){}}
  document.getElementById('nextMedian').textContent=med.toFixed(2)+'x';
  document.getElementById('recentMedian').textContent=recentMed.toFixed(2)+'x';
  if(last50.length<10){
@@ -173,6 +203,18 @@ function renderTopAnalysis(){
  }
  document.getElementById('topTrendStatus').textContent='इस browser में सेव live rounds: '+values.length+' • इस हिसाब में शामिल: '+last50.length+' • '+new Date().toLocaleTimeString();
  document.getElementById('liveHistoryTable').innerHTML='<b>RECENT LIVE ROUNDS</b><div style="overflow-x:auto"><table><thead><tr><th>Round ID</th><th>Multiplier</th><th>Time</th></tr></thead><tbody>'+liveRounds.slice(0,10).map(x=>'<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+safe(new Date(x.time).toLocaleTimeString())+'</td></tr>').join('')+'</tbody></table></div>';
+ renderPredictionAccuracy();
+}
+function renderPredictionAccuracy(){
+ const total=predictionChecks.length,correct=predictionChecks.filter(x=>x.hit===true).length,wrong=predictionChecks.filter(x=>x.hit===false).length;
+ document.getElementById('checkedPredictions').textContent=total;
+ document.getElementById('correctPredictions').textContent=correct;
+ document.getElementById('wrongPredictions').textContent=wrong;
+ document.getElementById('accuracyRate').textContent=total?(100*correct/total).toFixed(1)+'%':'—';
+ document.getElementById('accuracyDetail').textContent=total?'Range के अंदर: '+correct+' • Range के बाहर: '+wrong+' • जाँचे गए: '+total:'कम से कम 10 live rounds सेव होने के बाद पहला अनुमान जाँचा जाएगा।';
+ const h=document.getElementById('predictionHistory');
+ if(!total){h.textContent='अभी कोई अनुमान जाँचा नहीं गया है। नए live rounds आने पर यहाँ हिसाब दिखेगा।';return;}
+ h.innerHTML='<b>RECENT CHECKS</b><div style="overflow-x:auto"><table><thead><tr><th>Round ID</th><th>Actual</th><th>Estimated range</th><th>Result</th></tr></thead><tbody>'+predictionChecks.slice(0,10).map(x=>'<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+Number(x.low).toFixed(2)+'–'+Number(x.high).toFixed(2)+'x</td><td style="color:'+(x.hit?'#42d99a':'#ff7187')+'">'+(x.hit?'सही':'गलत')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 async function loadDataset(){
  if(datasetLoading)return;datasetLoading=true;
@@ -206,7 +248,7 @@ function downloadBackup(){
  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='super-aviator-ai-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 function clearHistory(){if(!confirm('केवल personal notebook के सभी records मिटाएँ?'))return;notebook=[];localStorage.setItem(STORE,'[]');renderNotebook();}
-renderTopAnalysis();renderNotebook();loadLive();loadDataset();
+renderTopAnalysis();renderPredictionAccuracy();renderNotebook();loadLive();loadDataset();
 setInterval(()=>{if(document.visibilityState==='visible')loadLive();},5000);
 setInterval(()=>{if(document.visibilityState==='visible')loadDataset();},30*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadLive();});
