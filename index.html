@@ -52,8 +52,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
  <div class="sub" id="nextRangeDetail">पिछले rounds का statistical range यहाँ दिखेगा।</div>
  <div class="sub" style="margin-top:7px">मध्य मान (Median): <b id="nextMedian">—</b> • हाल के 10 का median: <b id="recentMedian">—</b></div>
 </div>
+<div class="stat" style="margin-top:12px;border:2px solid #19c78a;text-align:center">
+ <div class="sub">🎯 EK ANDAZA — HISTORICAL UPPER REFERENCE</div>
+ <div class="big yellow" id="nextEstimate" style="font-size:34px">डेटा का इंतज़ार…</div>
+ <div class="sub" id="nextEstimateDetail">कम से कम 10 live rounds रिकॉर्ड होने दें।</div>
+</div>
 <div id="liveHistoryTable" class="sub">अभी कोई live round सेव नहीं हुआ है।</div>
-<div class="note">यह range अगले round की पक्की prediction नहीं है। Crash-game का अगला multiplier भरोसे से पहले नहीं जाना जा सकता; यह केवल पुराने परिणामों का statistical reference है, betting signal नहीं।</div>
+<div class="note">“एक अनुमान” पिछले 50 rounds के 90th percentile से निकला ऐतिहासिक संदर्भ है। यह अगले round की prediction नहीं है; अगला multiplier इससे कम या ज्यादा कुछ भी हो सकता है। इसे betting signal न मानें।</div>
 </section>
 
 <section class="card">
@@ -143,6 +148,8 @@ function renderTopAnalysis(){
   document.getElementById('nextRangeDetail').textContent='कम से कम कुछ नए live rounds रिकॉर्ड होने दें।';
   document.getElementById('nextMedian').textContent='—';
   document.getElementById('recentMedian').textContent='—';
+  document.getElementById('nextEstimate').textContent='डेटा का इंतज़ार…';
+  document.getElementById('nextEstimateDetail').textContent='कम से कम 10 नए live rounds रिकॉर्ड होने दें।';
   document.getElementById('topTrendStatus').textContent='अभी Live API से कोई नया round रिकॉर्ड नहीं हुआ। CONNECTED रहने दें; नया round मिलने पर अपने आप जुड़ जाएगा।';
   document.getElementById('liveHistoryTable').textContent='अभी कोई live round सेव नहीं हुआ है।';return;
  }
@@ -156,9 +163,13 @@ function renderTopAnalysis(){
  if(last50.length<10){
   document.getElementById('nextRange').textContent='और डेटा चाहिए';
   document.getElementById('nextRangeDetail').textContent='अभी '+last50.length+' rounds सेव हैं। कम से कम 10 rounds चाहिए।';
+  document.getElementById('nextEstimate').textContent='और डेटा चाहिए';
+  document.getElementById('nextEstimateDetail').textContent='अभी '+last50.length+' live rounds हैं। एक उपयोगी ऐतिहासिक संदर्भ के लिए कम से कम 10 rounds रिकॉर्ड होने दें।';
  }else{
   document.getElementById('nextRange').textContent=low.toFixed(2)+'x – '+high.toFixed(2)+'x';
   document.getElementById('nextRangeDetail').textContent='यह पिछले '+last50.length+' rounds का 10th–90th percentile range है; अगला round इसमें आएगा इसकी गारंटी नहीं।';
+  document.getElementById('nextEstimate').textContent='लगभग '+high.toFixed(2)+'x तक';
+  document.getElementById('nextEstimateDetail').textContent='पिछले '+last50.length+' live rounds के 90th percentile से निकला ऐतिहासिक संदर्भ — अगले round की prediction नहीं।';
  }
  document.getElementById('topTrendStatus').textContent='इस browser में सेव live rounds: '+values.length+' • इस हिसाब में शामिल: '+last50.length+' • '+new Date().toLocaleTimeString();
  document.getElementById('liveHistoryTable').innerHTML='<b>RECENT LIVE ROUNDS</b><div style="overflow-x:auto"><table><thead><tr><th>Round ID</th><th>Multiplier</th><th>Time</th></tr></thead><tbody>'+liveRounds.slice(0,10).map(x=>'<tr><td>'+safe(x.id)+'</td><td>'+Number(x.value).toFixed(2)+'x</td><td>'+safe(new Date(x.time).toLocaleTimeString())+'</td></tr>').join('')+'</tbody></table></div>';
